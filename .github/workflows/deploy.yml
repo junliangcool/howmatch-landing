@@ -1,0 +1,31 @@
+# 推送到 main 时自动部署到 Cloudflare。
+# 需要在 GitHub 仓库 Settings → Secrets and variables → Actions 里加两个密钥：
+#   CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID（见 README）。没加的话只做检查，不上传。
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check src/worker.js && node --check public/shim.js
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "还没有设置 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID，跳过部署"; exit 0
+          fi
+          npx wrangler deploy

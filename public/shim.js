@@ -1,0 +1,169 @@
+// 好马：在浏览器里模拟 claude.ai 提供的 claude.use("db" / "user" / "sample")，
+// 背后调用本站自己的 /api/*。这样 claude.ai 版的应用代码（index.html）几乎不用改，
+// 以后 claude.ai 版更新了，用 tools/import-artifact.mjs 重新导入即可。
+(() => {
+  const TK = "hm_token";
+  const store = {
+    get() { try { return localStorage.getItem(TK) || ""; } catch { return ""; } },
+    set(v) { try { v ? localStorage.setItem(TK, v) : localStorage.removeItem(TK); } catch {} },
+  };
+  let token = store.get(), me = null;
+
+  function fail(code, message) { const e = new Error(message || code); e.code = code; return e; }
+  async function call(path, body) {
+    const res = await fetch("/api/" + path, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let j = {};
+    try { j = await res.json(); } catch {}
+    if (res.status === 401 && token) { store.set(""); token = ""; location.reload(); }
+    if (!res.ok) throw fail(j.code || "http-" + res.status, j.error || "网络出错了，请稍后再试");
+    return j;
+  }
+
+  /* ---------- 登录 ---------- */
+  const CSS = `#hm-login{position:fixed;inset:0;z-index:999;background:var(--bg,#eef3f1);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto;font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink,#14211f)}
+#hm-login form{width:100%;max-width:380px;background:var(--card,#fff);border-radius:20px;padding:22px 18px}
+#hm-login h2{margin:0 0 4px;font-size:22px}#hm-login p{margin:0 0 14px;color:var(--mute,#667874);font-size:13px}
+#hm-login .t{display:flex;background:var(--seg,#e1eae7);border-radius:12px;padding:3px;margin-bottom:12px}
+#hm-login .t button{flex:1;border:0;background:none;border-radius:10px;padding:8px 0;font:inherit;color:var(--mute,#667874);cursor:pointer}
+#hm-login .t button.on{background:var(--card,#fff);color:var(--ink,#14211f);font-weight:600;box-shadow:0 1px 3px #0002}
+#hm-login label{display:block;font-size:13px;color:var(--mute,#667874);margin:10px 0 3px}
+#hm-login input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--line,#dbe5e2);border-radius:12px;background:var(--bg,#eef3f1);color:inherit;font:inherit}
+#hm-login .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--acc,#1f6b63);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#hm-login .er{color:#d1495b;min-height:22px;font-size:14px;text-align:center;margin-top:8px}`;
+  let loginP = null;
+  function showLogin() {
+    return new Promise(resolve => {
+      const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+      const box = document.createElement("div"); box.id = "hm-login";
+      box.innerHTML = `<form autocomplete="on"><h2>好马</h2><p>用八字和星座，帮你把关系变合。登录后使用。</p>
+<div class="t"><button type="button" data-m="login" class="on">登录</button><button type="button" data-m="register">注册</button></div>
+<label>手机号</label><input name="phone" inputmode="numeric" autocomplete="tel" maxlength="14" required>
+<label>密码（至少 6 位）</label><input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required>
+<div class="iv" hidden><label>邀请码（没有可留空）</label><input name="invite" maxlength="20" autocomplete="off"></div>
+<button class="go" type="submit">登录</button><div class="er"></div></form>`;
+      document.body.appendChild(box);
+      const f = box.querySelector("form"), er = box.querySelector(".er"), go = box.querySelector(".go");
+      let mode = "login";
+      box.querySelectorAll(".t button").forEach(b => b.onclick = () => {
+        mode = b.dataset.m;
+        box.querySelectorAll(".t button").forEach(x => x.classList.toggle("on", x === b));
+        box.querySelector(".iv").hidden = mode !== "register";
+        f.password.autocomplete = mode === "register" ? "new-password" : "current-password";
+        go.textContent = mode === "register" ? "注册并进入" : "登录";
+        er.textContent = "";
+      });
+      f.onsubmit = async e => {
+        e.preventDefault(); er.textContent = ""; go.disabled = true;
+        try {
+          const r = await call(mode, { phone: f.phone.value, password: f.password.value, invite: f.invite.value });
+          token = r.token; store.set(token); me = r.user; box.remove(); resolve(me);
+        } catch (x) { er.textContent = x.message; } finally { go.disabled = false; }
+      };
+    });
+  }
+  function ensureLogin() {
+    if (!loginP) loginP = (async () => {
+      if (token) { try { me = await call("me"); return me; } catch (e) { if (token) throw e; } }
+      return showLogin();
+    })();
+    return loginP;
+  }
+  window.hmLogout = async () => { try { await call("logout", {}); } catch {} store.set(""); location.reload(); };
+
+  /* ---------- 数据库 ---------- */
+  let pending = null;
+  function op(o) { // 同一轮里的请求合并成一次
+    if (!pending) {
+      pending = { ops: [], waits: [] };
+      queueMicrotask(async () => {
+        const p = pending; pending = null;
+        try {
+          const r = await call("db", { ops: p.ops });
+          if (r.rev != null) lastRev = r.rev;
+          r.results.forEach((x, i) => x && x.error ? p.waits[i].rej(fail(x.error.code, x.error.message)) : p.waits[i].res(x));
+        } catch (e) { p.waits.forEach(w => w.rej(e)); }
+      });
+    }
+    return new Promise((res, rej) => { pending.ops.push(o); pending.waits.push({ res, rej }); });
+  }
+  const docSnap = (id, r) => ({ id, exists: !!r.exists, data: () => (r.data == null ? undefined : JSON.parse(JSON.stringify(r.data))) });
+  const qSnap = r => { const docs = r.docs.map(d => docSnap(d.id, { exists: true, data: d.data })); return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) }; };
+  const subs = new Set();
+  let lastRev = null;
+  async function refresh(s) {
+    try {
+      const r = await op(s.kind === "doc" ? { op: "get", path: s.path } : { op: "list", coll: s.path });
+      const key = JSON.stringify(r);
+      if (key === s.last) return;
+      s.last = key;
+      s.cb(s.kind === "doc" ? docSnap(s.path.split("/").pop(), r) : qSnap(r));
+    } catch (e) { if (s.err) s.err(e); }
+  }
+  const refreshAll = () => subs.forEach(refresh);
+  function watch(kind, path, cb, err) {
+    const s = { kind, path, cb, err, last: null };
+    subs.add(s); refresh(s);
+    return () => subs.delete(s);
+  }
+  async function write(o) { const r = await op(o); setTimeout(refreshAll, 0); return r; }
+  setInterval(async () => {
+    if (!me || document.hidden || !subs.size) return;
+    try { const r = await call("rev"); if (r.rev !== lastRev) { lastRev = r.rev; refreshAll(); } } catch {}
+  }, 8000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && me) refreshAll(); });
+
+  const db = {
+    doc(path) {
+      return {
+        id: String(path).split("/").pop(), path,
+        get: async () => docSnap(String(path).split("/").pop(), await op({ op: "get", path })),
+        set: data => write({ op: "set", path, data }),
+        update: data => write({ op: "update", path, data }),
+        delete: () => write({ op: "delete", path }),
+        onSnapshot: (cb, err) => watch("doc", path, cb, err),
+      };
+    },
+    collection(path) {
+      return {
+        get: async () => qSnap(await op({ op: "list", coll: path })),
+        onSnapshot: (cb, err) => watch("coll", path, cb, err),
+        doc: id => db.doc(path + "/" + id),
+      };
+    },
+  };
+
+  const user = {
+    id: async () => me.id,
+    can: async () => true,
+    isOwner: async () => !!me.admin,
+    canEdit: async () => !!me.admin,
+  };
+
+  const sample = async (prompt, opts) => {
+    const r = await call("ai", { prompt: String(prompt || ""), tier: opts && opts.modelTier === "quick" ? "quick" : "default" });
+    return { text: r.text };
+  };
+
+  window.claude = {
+    async use(name) {
+      await ensureLogin();
+      if (name === "db") return db;
+      if (name === "user") return user;
+      if (name === "sample") return sample;
+      return null;
+    },
+  };
+
+  // 在“设置”页加一个退出登录按钮
+  addEventListener("DOMContentLoaded", () => {
+    const sec = document.querySelector('section[data-pg="set"]');
+    if (!sec) return;
+    const b = document.createElement("button");
+    b.className = "ghost"; b.textContent = "退出登录"; b.style.marginTop = "12px"; b.onclick = () => window.hmLogout();
+    sec.appendChild(b);
+  });
+})();

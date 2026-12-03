@@ -1,0 +1,14 @@
+{
+  "name": "howmatch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "import": "node tools/import-artifact.mjs",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}

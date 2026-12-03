@@ -1,0 +1,273 @@
+// 好马 Howmatch 后端 · Cloudflare Workers + D1
+// 网页（public/index.html）原本是 claude.ai 上的应用，靠 Claude 提供登录、数据库和 AI。
+// 这里用自己的接口把这三样换掉：public/shim.js 在浏览器里模拟 claude.use("db"/"user"/"sample")，
+// 背后调用本文件的 /api/*，所以应用代码基本不用改。
+// 登录和密码加密照搬宠易（Petvenient）的做法。
+
+let E; // 当前请求的环境（绑定和变量）
+
+/* ---------- 数据库 ---------- */
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT UNIQUE NOT NULL, pass TEXT NOT NULL, created_at TEXT NOT NULL, last_seen TEXT)`,
+  `CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, coll TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll)`,
+  `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS ai_usage (user_id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))`,
+  `CREATE TABLE IF NOT EXISTS login_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`,
+];
+let schemaReady = null;
+function ensureSchema() {
+  if (!schemaReady) schemaReady = E.DB.batch(SCHEMA.map(s => E.DB.prepare(s))).catch(e => { schemaReady = null; throw e; });
+  return schemaReady;
+}
+const stmt = (sql, a) => E.DB.prepare(sql).bind(...a);
+const one = (sql, ...a) => stmt(sql, a).first();
+const all = async (sql, ...a) => (await stmt(sql, a).all()).results;
+const run = async (sql, ...a) => (await stmt(sql, a).run()).meta;
+const now = () => new Date().toISOString();
+const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // 北京时间
+
+/* ---------- 通用 ---------- */
+function httpErr(status, message, code) { const e = new Error(message); e.status = status; e.code = code || ""; return e; }
+function send(status, obj) {
+  return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
+const clientIp = req => req.headers.get("cf-connecting-ip") || "unknown";
+const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
+const hexBytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+async function readBody(req, limit) {
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength > limit) throw httpErr(413, "内容太大");
+  try { return JSON.parse(new TextDecoder().decode(buf) || "{}"); } catch { throw httpErr(400, "请求格式错误"); }
+}
+const list = v => String(v || "").split(",").map(s => s.trim()).filter(Boolean);
+
+/* ---------- 账号（照搬宠易：手机号 + 密码，PBKDF2） ---------- */
+const PBKDF2_ITER = 20000;
+async function pbkdf2(pw, salt, iter) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256));
+}
+async function hashPass(pw) {
+  const salt = randHex(16);
+  const h = await pbkdf2(pw, hexBytes(salt), PBKDF2_ITER);
+  return `pbkdf2$${PBKDF2_ITER}$${salt}$${[...h].map(b => b.toString(16).padStart(2, "0")).join("")}`;
+}
+async function checkPass(pw, stored) {
+  const p = String(stored).split("$");
+  if (p[0] !== "pbkdf2" || p.length !== 4) return false;
+  const h = await pbkdf2(pw, hexBytes(p[2]), +p[1]), want = hexBytes(p[3]);
+  if (h.length !== want.length) return false;
+  let d = 0; for (let i = 0; i < h.length; i++) d |= h[i] ^ want[i];
+  return d === 0;
+}
+function normPhone(v) {
+  const phone = String(v || "").replace(/[\s-]+/g, "").replace(/^(\+?86)(?=1\d{10}$)/, "");
+  if (!/^1[3-9]\d{9}$/.test(phone)) throw httpErr(400, "请输入正确的 11 位手机号");
+  return phone;
+}
+function validCreds(b) {
+  const phone = normPhone(b.phone), password = String(b.password || "");
+  if (password.length < 6 || password.length > 64) throw httpErr(400, "密码至少 6 位");
+  return { phone, password };
+}
+const isAdmin = u => !!u && list(E.ADMIN_PHONES).includes(u.phone);
+async function newSession(user) {
+  const token = randHex(24);
+  await run("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)", token, user.id, now());
+  return { token, user: { id: user.id, admin: isAdmin(user) } };
+}
+async function guardLogin(req) {
+  const f = await one("SELECT n, until FROM login_fails WHERE ip = ?", clientIp(req));
+  if (f && f.until > Date.now() && f.n >= 10) throw httpErr(429, "尝试次数太多，请 15 分钟后再试");
+}
+async function loginFailed(req) {
+  const t = Date.now();
+  await run(`INSERT INTO login_fails (ip, n, until) VALUES (?, 1, ?)
+    ON CONFLICT(ip) DO UPDATE SET n = CASE WHEN until < ? THEN 1 ELSE n + 1 END, until = CASE WHEN until < ? THEN excluded.until ELSE until END`,
+    clientIp(req), t + 15 * 60e3, t, t);
+}
+async function register(req, b) {
+  await guardLogin(req);
+  const { phone, password } = validCreds(b);
+  const codes = list(E.INVITE_CODES).map(s => s.toUpperCase());
+  if (codes.length && !codes.includes(String(b.invite || "").trim().toUpperCase()) && !list(E.ADMIN_PHONES).includes(phone)) {
+    await loginFailed(req);
+    throw httpErr(403, "邀请码不对");
+  }
+  if (await one("SELECT 1 x FROM users WHERE phone = ?", phone)) throw httpErr(409, "这个手机号已经注册过，请直接登录");
+  const user = { id: "u" + randHex(8), phone };
+  await run("INSERT INTO users (id, phone, pass, created_at, last_seen) VALUES (?, ?, ?, ?, ?)", user.id, phone, await hashPass(password), now(), now());
+  return newSession(user);
+}
+async function login(req, b) {
+  await guardLogin(req);
+  const { phone, password } = validCreds(b);
+  const user = await one("SELECT * FROM users WHERE phone = ?", phone);
+  if (!user || !(await checkPass(password, user.pass))) { await loginFailed(req); throw httpErr(401, "手机号或密码不对"); }
+  await run("UPDATE users SET last_seen = ? WHERE id = ?", now(), user.id);
+  return newSession(user);
+}
+async function optAuth(req) {
+  const m = String(req.headers.get("authorization") || "").match(/^Bearer\s+(\S+)$/);
+  if (!m) return null;
+  const user = await one("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?", m[1]);
+  if (!user) throw httpErr(401, "登录已过期，请重新登录", "unauthenticated");
+  user.token = m[1];
+  return user;
+}
+async function auth(req) {
+  const u = await optAuth(req);
+  if (!u) throw httpErr(401, "请先登录", "unauthenticated");
+  if (!u.last_seen || u.last_seen < new Date(Date.now() - 3600e3).toISOString()) await run("UPDATE users SET last_seen = ? WHERE id = ?", now(), u.id);
+  return u;
+}
+
+/* ---------- 文档数据库：和 claude.ai 版的规则一一对应 ----------
+   view = 所有登录用户可读；owner/admin = 只有管理员；interact = 登录用户可写（{self} 表示文档名等于自己的 id）。
+   data/users/<自己的 id>/... 是每个人的私密空间，只有本人能读写，管理员也看不到。 */
+const RULES = {
+  profiles: { read: "view", write: "owner", self: { write: "interact" } },
+  likes: { read: "view", write: "owner", self: { write: "interact" } },
+  errors: { read: "admin", write: "owner", self: { read: "interact", write: "interact" } },
+  site: { read: "view", write: "owner" },
+  ratings: { read: "admin", write: "owner", self: { read: "interact", write: "interact" } },
+  orders: { read: "admin", write: "admin", self: { read: "interact", write: "interact" } },
+  paid: { read: "admin", write: "admin", self: { read: "interact" } },
+  replies: { read: "admin", write: "admin", self: { read: "interact" } },
+  reports: { read: "admin", write: "admin", self: { read: "interact", write: "interact" } },
+};
+const SEG = /^[A-Za-z0-9_.\-]{1,80}$/;
+function parsePath(path) {
+  const s = String(path || "").split("/");
+  if (!s.every(x => SEG.test(x))) throw httpErr(400, "路径不合法", "invalid-argument");
+  if (s[0] === "data") {
+    if (s.length < 4 || s[1] !== "users") throw httpErr(400, "路径不合法", "invalid-argument");
+    return { priv: s[2], coll: s.slice(0, -1).join("/"), id: s[s.length - 1] };
+  }
+  if (s.length !== 2) throw httpErr(400, "路径不合法", "invalid-argument");
+  return { coll: s[0], id: s[1] };
+}
+function allowed(user, p, op) {
+  if (p.priv) return p.priv === user.id;
+  const R = RULES[p.coll], adm = isAdmin(user);
+  if (!R) return adm;
+  const lvl = R[op], self = R.self && R.self[op] && p.id === user.id;
+  if (self && R.self[op] === "interact") return true;
+  if (lvl === "view") return true;
+  if (lvl === "interact") return true;
+  return adm;
+}
+async function bumpRev() {
+  await run("INSERT INTO meta (k, v) VALUES ('rev', 1) ON CONFLICT(k) DO UPDATE SET v = v + 1");
+}
+const getRev = async () => ((await one("SELECT v FROM meta WHERE k = 'rev'")) || { v: 0 }).v;
+const deny = () => httpErr(403, "没有权限", "permission-denied");
+
+async function dbOp(user, o) {
+  if (o.op === "list") {
+    const coll = String(o.coll || "");
+    if (!RULES[coll] && !isAdmin(user)) throw deny();
+    const R = RULES[coll] || {};
+    if (allowed(user, { coll, id: "" }, "read")) {
+      const rows = await all("SELECT path, data FROM docs WHERE coll = ?", coll);
+      return { docs: rows.map(r => ({ id: r.path.slice(coll.length + 1), data: JSON.parse(r.data) })) };
+    }
+    if (R.self && R.self.read === "interact") {
+      const r = await one("SELECT data FROM docs WHERE path = ?", coll + "/" + user.id);
+      return { docs: r ? [{ id: user.id, data: JSON.parse(r.data) }] : [] };
+    }
+    throw deny();
+  }
+  const p = parsePath(o.path), path = String(o.path);
+  if (o.op === "get") {
+    if (!allowed(user, p, "read")) throw deny();
+    const r = await one("SELECT data FROM docs WHERE path = ?", path);
+    return { exists: !!r, data: r ? JSON.parse(r.data) : null };
+  }
+  if (!allowed(user, p, "write")) throw deny();
+  if (o.op === "delete") {
+    await run("DELETE FROM docs WHERE path = ?", path);
+  } else if (o.op === "set" || o.op === "update") {
+    if (!o.data || typeof o.data !== "object" || Array.isArray(o.data)) throw httpErr(400, "数据格式不对", "invalid-argument");
+    let data = o.data;
+    if (o.op === "update") {
+      const r = await one("SELECT data FROM docs WHERE path = ?", path);
+      if (!r) throw httpErr(404, "文档不存在", "not-found");
+      data = { ...JSON.parse(r.data), ...o.data };
+    }
+    const txt = JSON.stringify(data);
+    if (txt.length > 500e3) throw httpErr(413, "数据太大", "resource-exhausted");
+    await run(`INSERT INTO docs (path, coll, data, updated_at) VALUES (?, ?, ?, ?)
+      ON CONFLICT(path) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, path, p.coll, txt, Date.now());
+  } else throw httpErr(400, "未知操作", "invalid-argument");
+  await bumpRev();
+  return { ok: true };
+}
+async function dbBatch(user, b) {
+  const ops = Array.isArray(b.ops) ? b.ops.slice(0, 60) : [];
+  const out = [];
+  for (const o of ops) {
+    try { out.push(await dbOp(user, o)); } catch (e) { out.push({ error: { code: e.code || "internal", message: e.message } }); }
+  }
+  return { results: out, rev: await getRev() };
+}
+
+/* ---------- AI：OpenAI 兼容接口（通义千问 / DeepSeek / 豆包等） ---------- */
+const SYSTEM = "你是“好马”应用里的命理与星座娱乐解读助手。用简体中文回答，语气温和、具体，不做医疗、法律、投资建议，不说绝对化的预言。";
+async function callAI(user, b) {
+  const prompt = String(b.prompt || "").slice(0, 8000);
+  if (!prompt) throw httpErr(400, "内容为空");
+  const limit = +E.AI_DAILY_LIMIT || 20;
+  if (!isAdmin(user)) {
+    const used = ((await one("SELECT n FROM ai_usage WHERE user_id = ? AND day = ?", user.id, today())) || { n: 0 }).n;
+    if (used >= limit) throw httpErr(429, `今天的 AI 次数（${limit} 次）用完了，明天再来`, "resource-exhausted");
+  }
+  await run(`INSERT INTO ai_usage (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1`, user.id, today());
+  if (String(E.MOCK) === "1") return { text: "（测试模式）这是一段示例解读：你们一个偏木一个偏火，木生火，相处时一方容易照顾另一方。本周可以约一次轻松的散步，说一句：“最近辛苦了，谢谢你。”" };
+  const key = String(E.LLM_API_KEY || "").trim();
+  if (!key) throw httpErr(500, "服务器还没有配置 LLM_API_KEY", "failed-precondition");
+  const model = b.tier === "quick" ? (E.LLM_QUICK_MODEL || E.LLM_MODEL || "qwen-turbo") : (E.LLM_MODEL || "qwen-plus");
+  const res = await fetch(String(E.LLM_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1").replace(/\/+$/, "") + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body: JSON.stringify({ model, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }], temperature: 0.7 }),
+    signal: AbortSignal.timeout(90e3),
+  });
+  const txt = await res.text();
+  if (!res.ok) { console.error("llm_error", res.status, txt.slice(0, 500)); throw httpErr(502, "AI 服务暂时不可用，请稍后再试", "unavailable"); }
+  try { return { text: String(JSON.parse(txt).choices[0].message.content || "") }; } catch { throw httpErr(502, "AI 返回格式异常", "unavailable"); }
+}
+
+/* ---------- 路由 ---------- */
+async function api(req, url) {
+  await ensureSchema();
+  const p = url.pathname, m = req.method;
+  if (p === "/api/health") return { ok: true, ai: !!E.LLM_API_KEY || String(E.MOCK) === "1" };
+  if (p === "/api/register" && m === "POST") return register(req, await readBody(req, 4e3));
+  if (p === "/api/login" && m === "POST") return login(req, await readBody(req, 4e3));
+  const user = await auth(req);
+  if (p === "/api/me") return { id: user.id, admin: isAdmin(user) };
+  if (p === "/api/logout" && m === "POST") { await run("DELETE FROM sessions WHERE token = ?", user.token); return { ok: true }; }
+  if (p === "/api/rev") return { rev: await getRev() };
+  if (p === "/api/db" && m === "POST") return dbBatch(user, await readBody(req, 1e6));
+  if (p === "/api/ai" && m === "POST") return callAI(user, await readBody(req, 20e3));
+  throw httpErr(404, "接口不存在");
+}
+
+export default {
+  async fetch(req, env) {
+    E = env;
+    const url = new URL(req.url);
+    if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
+    if (url.pathname.startsWith("/api/")) {
+      try { return send(200, await api(req, url)); }
+      catch (e) {
+        if (!e.status) console.error(e);
+        return send(e.status || 500, { error: e.status ? e.message : "服务器出错了，请稍后再试", code: e.code || "internal" });
+      }
+    }
+    return env.ASSETS.fetch(req);
+  },
+};

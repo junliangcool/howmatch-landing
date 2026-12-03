@@ -1,0 +1,53 @@
+# 好马 Howmatch
+
+用八字和星座，帮你把关系变合。网址：https://howmatch.com
+
+这是 claude.ai 上好马应用的独立版，结构照搬宠易（Petvenient）：一个 Cloudflare Worker 同时提供网页和接口，数据存 Cloudflare D1，AI 用通义千问（或任何 OpenAI 兼容接口，比如 DeepSeek）。大陆可以直接打开，不需要 Claude 账号。
+
+| 路径 | 是什么 |
+|---|---|
+| `public/index.html` | 应用本身，从 claude.ai 版导入，基本没改 |
+| `public/shim.js` | 在浏览器里模拟 claude.ai 的登录、数据库和 AI，背后调用本站接口 |
+| `src/worker.js` | 后端：手机号 + 密码登录、文档数据库（权限规则和 claude.ai 版一致）、AI 接口 |
+| `tools/import-artifact.mjs` | claude.ai 版更新后，用它重新导入成 `public/index.html` |
+| `index.html`、`CNAME` | 之前放在 GitHub Pages 上的球类搭子落地页。切到 Cloudflare 后可以删掉 |
+
+## 数据和权限
+
+- 资料（profiles）、好感（likes）、公告和今日人物（site）：所有登录用户可读，只能改自己的；site 只有管理员能改。
+- 家人亲友、自己的生日等（`data/users/<id>/…`）：只有本人能读写，管理员也看不到。
+- 订单、举报、评价、错误报告：本人能看自己的，管理员能看全部。
+- 管理员 = `ADMIN_PHONES` 里的手机号。
+
+## 第一次上线
+
+1. **域名转到 Cloudflare**：Cloudflare 后台 → Add a domain → `howmatch.com`（Free）。Cloudflare 会给两个 nameserver，到 Namecheap → Domain List → Manage → Nameservers 选 Custom DNS 填进去。生效后，在 Cloudflare 的 DNS 里删掉 `howmatch.com` 和 `www` 的旧记录（指向 GitHub 的 4 条 A 记录和 CNAME），否则部署时绑不上域名。
+2. **让 GitHub 自动部署**：Cloudflare 后台 → My Profile → API Tokens → Create Token，选 “Edit Cloudflare Workers” 模板，权限里再加 “D1 → Edit”，账号选你的账号。把 Token 和 Account ID（Workers 首页右侧）加到本仓库 Settings → Secrets and variables → Actions：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。然后到 Actions → Deploy → Run workflow。第一次部署会自动创建 D1 数据库 `howmatch`。
+3. **配置密钥**：Cloudflare 后台 → Workers → howmatch → 设置 → 变量和机密，类型选“密钥”：
+   - `LLM_API_KEY`：阿里云百炼的 API Key（可以和宠易用同一个）
+   - `ADMIN_PHONES`：你的手机号（多个用逗号分隔）
+   - `INVITE_CODES`：可选，填了以后注册要邀请码
+4. **关掉 GitHub Pages**：本仓库 Settings → Pages → 取消发布，并删掉根目录的 `index.html` 和 `CNAME`（以后网站由 Cloudflare 提供）。
+
+## 本地开发
+
+```bash
+npm install
+printf 'MOCK=1\nADMIN_PHONES=13800000000\n' > .dev.vars
+npx wrangler dev        # http://localhost:8787 ，AI 返回测试内容
+```
+
+## claude.ai 版更新后同步
+
+在 claude.ai 打开好马，保存整页 HTML（或让 Claude 读取 artifact 后保存），然后：
+
+```bash
+node tools/import-artifact.mjs 保存下来的.html
+git commit -am "同步 claude.ai 版" && git push   # 推送后自动部署
+```
+
+## 备份
+
+```bash
+npx wrangler d1 export howmatch --remote --output backup-$(date +%F).sql
+```
