@@ -4,6 +4,8 @@
 // 背后调用本文件的 /api/*，所以应用代码基本不用改。
 // 登录和密码加密照搬宠易（Petvenient）的做法。
 
+import { SEED } from "./seed.js";
+
 let E; // 当前请求的环境（绑定和变量）
 
 /* ---------- 数据库 ---------- */
@@ -18,7 +20,11 @@ const SCHEMA = [
 ];
 let schemaReady = null;
 function ensureSchema() {
-  if (!schemaReady) schemaReady = E.DB.batch(SCHEMA.map(s => E.DB.prepare(s))).catch(e => { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = (async () => {
+    await E.DB.batch(SCHEMA.map(s => E.DB.prepare(s)));
+    for (const [path, data] of Object.entries(SEED))
+      await run("INSERT OR IGNORE INTO docs (path, coll, data, updated_at) VALUES (?, ?, ?, ?)", path, path.split("/")[0], JSON.stringify(data), Date.now());
+  })().catch(e => { schemaReady = null; throw e; });
   return schemaReady;
 }
 const stmt = (sql, a) => E.DB.prepare(sql).bind(...a);
