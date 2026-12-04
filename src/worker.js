@@ -292,6 +292,7 @@ async function api(req, url) {
   await ensureSchema();
   const p = url.pathname, m = req.method;
   if (p === "/api/health") return { ok: true, ai: !!E.LLM_API_KEY || String(E.MOCK) === "1" };
+  if (p === "/api/version") return { v: (E.CF_VERSION_METADATA && E.CF_VERSION_METADATA.id) || "dev" };
   if (p === "/api/register" && m === "POST") return register(req, await readBody(req, 4e3));
   if (p === "/api/login" && m === "POST") return login(req, await readBody(req, 4e3));
   const user = await auth(req);

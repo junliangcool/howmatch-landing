@@ -39,7 +39,7 @@
     return new Promise(resolve => {
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
       const box = document.createElement("div"); box.id = "hm-login";
-      box.innerHTML = `<form autocomplete="on"><h2>好马</h2><p>用八字和星座，帮你把关系变合。登录后使用。</p>
+      box.innerHTML = `<form autocomplete="on"><h2>好马</h2><p>用八字、星座和属相，帮你把关系变合。登录后使用。</p>
 <div class="t"><button type="button" data-m="login" class="on">登录</button><button type="button" data-m="register">注册</button></div>
 <label>手机号或邮箱</label><input name="phone" autocomplete="username" maxlength="120" required>
 <label>密码（至少 6 位）</label><input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required>
@@ -157,6 +157,29 @@
       return null;
     },
   };
+
+  // 有新版本时在顶部显示“刷新”按钮（每次部署版本号都会变）
+  let ver = null, shown = false;
+  async function checkVersion() {
+    if (shown || document.hidden) return;
+    try {
+      const r = await fetch("/api/version", { cache: "no-store" });
+      const v = (await r.json()).v;
+      if (ver == null) { ver = v; return; }
+      if (v && v !== ver) {
+        shown = true;
+        const bar = document.createElement("button");
+        bar.id = "hm-update";
+        bar.textContent = "好马有新版本，点此刷新";
+        bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:1000;border:0;border-radius:999px;padding:10px 18px;background:var(--acc,#1f6b63);color:#fff;font:600 14px/1.2 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 4px 16px #0003;cursor:pointer";
+        bar.onclick = () => location.reload();
+        document.body.appendChild(bar);
+      }
+    } catch {}
+  }
+  checkVersion();
+  setInterval(checkVersion, 60000);
+  document.addEventListener("visibilitychange", checkVersion);
 
   // 在“设置”页加一个退出登录按钮
   addEventListener("DOMContentLoaded", () => {
