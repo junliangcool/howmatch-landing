@@ -86,11 +86,15 @@ function validCreds(b) {
   if (password.length < 6 || password.length > 64) throw httpErr(400, "密码至少 6 位");
   return { phone, password };
 }
-// 管理员：ADMIN_EMAILS（邮箱）和 / 或 ADMIN_PHONES（手机号），多个用逗号（中英文都行）或分号分隔
+// 其他管理员（可选）：ADMIN_EMAILS（邮箱）和 / 或 ADMIN_PHONES（手机号），多个用逗号（中英文都行）或分号分隔
 const adminPhones = () => String((E.ADMIN_EMAILS || "") + "," + (E.ADMIN_PHONES || "")).split(/[,，;；、\n]+/).map(p => p.trim()).filter(Boolean)
   .map(p => p.includes("@") ? p.toLowerCase() : p.replace(/[^\d]/g, "").replace(/^86(?=1\d{10}$)/, ""));
-const isAdmin = u => !!u && adminPhones().includes(u.phone);
+// 第一个注册的账号自动是管理员（和 claude.ai 版里“页面所有者就是管理员”一样），不用额外设置
+let ownerId = null;
+const loadOwner = async () => { if (!ownerId) ownerId = ((await one("SELECT id FROM users ORDER BY created_at, rowid LIMIT 1")) || {}).id || null; return ownerId; };
+const isAdmin = u => !!u && (u.id === ownerId || adminPhones().includes(u.phone));
 async function newSession(user) {
+  await loadOwner();
   const token = randHex(24);
   await run("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)", token, user.id, now());
   return { token, user: { id: user.id, admin: isAdmin(user) } };
@@ -291,6 +295,7 @@ async function api(req, url) {
   if (p === "/api/register" && m === "POST") return register(req, await readBody(req, 4e3));
   if (p === "/api/login" && m === "POST") return login(req, await readBody(req, 4e3));
   const user = await auth(req);
+  await loadOwner();
   if (p === "/api/me") return { id: user.id, admin: isAdmin(user) };
   if (p === "/api/logout" && m === "POST") { await run("DELETE FROM sessions WHERE token = ?", user.token); return { ok: true }; }
   if (p === "/api/rev") return { rev: await getRev() };
