@@ -287,6 +287,64 @@ async function callClaude(key, prompt, quick) {
   return { text: msg.content.filter(x => x.type === "text").map(x => x.text).join("") };
 }
 
+
+/* ---------- 今日人物：每天北京时间早上 7 点用 Claude + 网络搜索自动更新 ---------- */
+const aiKey = () => String(E.LLM_API_KEY || E.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "").trim();
+const okDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return false; const t = new Date(d + "T00:00:00Z"); return !isNaN(t) && t.toISOString().slice(0, 10) === d && +m[1] >= 1900 && t < new Date(); };
+const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+async function refreshNews(force) {
+  const day = today();
+  const r = await one("SELECT data FROM docs WHERE path = 'site/news'");
+  const doc = r ? JSON.parse(r.data) : { items: [] }, items = Array.isArray(doc.items) ? doc.items : [];
+  if (!force && items.some(x => x.auto && x.day === day)) return { skipped: "今天已经更新过了", added: 0 };
+  let list;
+  if (String(E.MOCK) === "1") list = [{ n: "测试人物", e: "", k: "演员", d: "1990-03-15", why: "测试模式生成的示例人物" }];
+  else {
+    const key = aiKey();
+    if (!key.startsWith("sk-ant-")) throw httpErr(400, "自动更新需要 Anthropic 的 Key（网络搜索功能）", "failed-precondition");
+    if (!claudeClient || claudeKey !== key) { claudeClient = new Anthropic({ apiKey: key, timeout: 90e3, maxRetries: 1 }); claudeKey = key; }
+    const recent = [...new Set(items.slice(0, 40).map(x => x.n))].join("、");
+    const prompt = `今天是 ${day}（北京时间）。请用网络搜索，找出过去一两天在中国大陆互联网（微博热搜、抖音、百度热榜、体育和财经新闻等）讨论度最高的 5 位真实公众人物，比如演员、歌手、运动员、企业家、科学家、作家。
+要求：
+- 不要选政治人物、灾难或刑事案件当事人、未成年人、普通素人，也不要负面丑闻为主的人。
+- 尽量换新面孔，不要重复这些最近已经上过的人：${recent || "（无）"}。
+- 每个人必须查到准确的公历出生日期（年-月-日），查不到或有争议就换一个人。
+- why 写这个人今天为什么上新闻，客观中性，30 字以内。
+只输出一个 JSON 数组，不要任何其他文字或 Markdown：
+[{"n":"中文常用名","e":"英文名或原名，没有就空","k":"身份，10 字以内","d":"YYYY-MM-DD","why":"上新闻的原因"}]`;
+    const messages = [{ role: "user", content: prompt }];
+    let msg;
+    for (let i = 0; i < 5; i++) {
+      msg = await claudeClient.beta.messages.create({
+        model: E.CLAUDE_MODEL || "claude-opus-5-5", max_tokens: 16000, system: SYSTEM, messages,
+        tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 8 }],
+        output_config: { effort: "medium" },
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      }, { timeout: 300e3 });
+      if (msg.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: msg.content });
+    }
+    if (msg.stop_reason === "refusal") throw httpErr(422, "AI 这次没有给出结果，稍后再试", "failed-precondition");
+    const text = msg.content.filter(x => x.type === "text").map(x => x.text).join("");
+    const a = text.indexOf("["), b = text.lastIndexOf("]");
+    try { list = JSON.parse(text.slice(a, b + 1)); } catch { console.error("news_parse", text.slice(0, 500)); throw httpErr(502, "AI 返回格式异常，稍后再试", "unavailable"); }
+  }
+  const seen = new Set(items.filter(x => x.day === day).map(x => x.n)), now = Date.now(), add = [];
+  for (const o of Array.isArray(list) ? list : []) {
+    const n = clip(o && o.n, 30), d = clip(o && o.d, 10);
+    if (!n || !okDate(d) || seen.has(n)) continue;
+    seen.add(n);
+    add.push({ id: "a" + day.replace(/-/g, "") + Math.random().toString(36).slice(2, 7), n, e: clip(o.e, 40), k: clip(o.k, 20), d, why: clip(o.why, 80), look: "", day, st: "on", auto: 1, t: now - add.length });
+    if (add.length >= 6) break;
+  }
+  if (!add.length) return { skipped: "这次没找到合适的人物", added: 0 };
+  const data = { ...doc, items: [...add, ...items].slice(0, 80), t: now };
+  await run(`INSERT INTO docs (path, coll, data, updated_at) VALUES ('site/news', 'site', ?, ?)
+    ON CONFLICT(path) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, JSON.stringify(data), now);
+  await bumpRev();
+  return { added: add.length, names: add.map(x => x.n) };
+}
+
 /* ---------- 路由 ---------- */
 async function api(req, url) {
   await ensureSchema();
@@ -302,6 +360,7 @@ async function api(req, url) {
   if (p === "/api/rev") return { rev: await getRev() };
   if (p === "/api/db" && m === "POST") return dbBatch(user, await readBody(req, 1e6));
   if (p === "/api/ai" && m === "POST") return callAI(user, await readBody(req, 20e3));
+  if (p === "/api/news/refresh" && m === "POST") { if (!isAdmin(user)) throw deny(); return refreshNews(true); }
   throw httpErr(404, "接口不存在");
 }
 
@@ -318,5 +377,9 @@ export default {
       }
     }
     return env.ASSETS.fetch(req);
+  },
+  async scheduled(event, env, ctx) {
+    E = env;
+    ctx.waitUntil(ensureSchema().then(() => refreshNews(false)).then(r => console.log("news", JSON.stringify(r)), e => console.error("news_cron", e.message)));
   },
 };

@@ -72,6 +72,7 @@
     })();
     return loginP;
   }
+  window.hmApi = call;
   window.hmLogout = async () => { try { await call("logout", {}); } catch {} store.set(""); location.reload(); };
 
   /* ---------- 数据库 ---------- */

@@ -15,6 +15,10 @@ routes = [
 [placement]
 region = "aws:us-east-1"
 
+# 每天北京时间早上 7 点自动更新“今日人物”，9 点再检查一次（失败时补上）；需要 Anthropic 的 Key
+[triggers]
+crons = ["0 23 * * *", "0 1 * * *"]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
