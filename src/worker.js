@@ -74,13 +74,21 @@ function normPhone(v) {
   if (!/^1[3-9]\d{9}$/.test(phone)) throw httpErr(400, "请输入正确的 11 位手机号");
   return phone;
 }
+// 账号可以是大陆手机号，也可以是邮箱（海外用户和管理员常用邮箱）
+function normEmail(v) {
+  const e = String(v || "").trim().toLowerCase();
+  if (e.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw httpErr(400, "请输入正确的邮箱");
+  return e;
+}
+const normId = v => String(v || "").includes("@") ? normEmail(v) : normPhone(v);
 function validCreds(b) {
-  const phone = normPhone(b.phone), password = String(b.password || "");
+  const phone = normId(b.phone), password = String(b.password || "");
   if (password.length < 6 || password.length > 64) throw httpErr(400, "密码至少 6 位");
   return { phone, password };
 }
-// ADMIN_PHONES：一个或多个手机号，用逗号（中英文都行）或分号分隔，可带 +86、空格和横线
-const adminPhones = () => String(E.ADMIN_PHONES || "").split(/[,，;；、\n]+/).map(p => p.replace(/[^\d]/g, "").replace(/^86(?=1\d{10}$)/, "")).filter(Boolean);
+// 管理员：ADMIN_EMAILS（邮箱）和 / 或 ADMIN_PHONES（手机号），多个用逗号（中英文都行）或分号分隔
+const adminPhones = () => String((E.ADMIN_EMAILS || "") + "," + (E.ADMIN_PHONES || "")).split(/[,，;；、\n]+/).map(p => p.trim()).filter(Boolean)
+  .map(p => p.includes("@") ? p.toLowerCase() : p.replace(/[^\d]/g, "").replace(/^86(?=1\d{10}$)/, ""));
 const isAdmin = u => !!u && adminPhones().includes(u.phone);
 async function newSession(user) {
   const token = randHex(24);
@@ -105,7 +113,7 @@ async function register(req, b) {
     await loginFailed(req);
     throw httpErr(403, "邀请码不对");
   }
-  if (await one("SELECT 1 x FROM users WHERE phone = ?", phone)) throw httpErr(409, "这个手机号已经注册过，请直接登录");
+  if (await one("SELECT 1 x FROM users WHERE phone = ?", phone)) throw httpErr(409, "这个账号已经注册过，请直接登录");
   const user = { id: "u" + randHex(8), phone };
   await run("INSERT INTO users (id, phone, pass, created_at, last_seen) VALUES (?, ?, ?, ?, ?)", user.id, phone, await hashPass(password), now(), now());
   return newSession(user);
@@ -114,7 +122,7 @@ async function login(req, b) {
   await guardLogin(req);
   const { phone, password } = validCreds(b);
   const user = await one("SELECT * FROM users WHERE phone = ?", phone);
-  if (!user || !(await checkPass(password, user.pass))) { await loginFailed(req); throw httpErr(401, "手机号或密码不对"); }
+  if (!user || !(await checkPass(password, user.pass))) { await loginFailed(req); throw httpErr(401, "账号或密码不对"); }
   await run("UPDATE users SET last_seen = ? WHERE id = ?", now(), user.id);
   return newSession(user);
 }

@@ -41,7 +41,7 @@
       const box = document.createElement("div"); box.id = "hm-login";
       box.innerHTML = `<form autocomplete="on"><h2>好马</h2><p>用八字和星座，帮你把关系变合。登录后使用。</p>
 <div class="t"><button type="button" data-m="login" class="on">登录</button><button type="button" data-m="register">注册</button></div>
-<label>手机号</label><input name="phone" inputmode="numeric" autocomplete="tel" maxlength="14" required>
+<label>手机号或邮箱</label><input name="phone" autocomplete="username" maxlength="120" required>
 <label>密码（至少 6 位）</label><input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required>
 <div class="iv" hidden><label>邀请码（没有可留空）</label><input name="invite" maxlength="20" autocomplete="off"></div>
 <button class="go" type="submit">登录</button><div class="er"></div></form>`;

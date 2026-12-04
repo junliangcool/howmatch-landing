@@ -16,7 +16,8 @@
 - 资料（profiles）、好感（likes）、公告和今日人物（site）：所有登录用户可读，只能改自己的；site 只有管理员能改。
 - 家人亲友、自己的生日等（`data/users/<id>/…`）：只有本人能读写，管理员也看不到。
 - 订单、举报、评价、错误报告：本人能看自己的，管理员能看全部。
-- 管理员 = `ADMIN_PHONES` 里的手机号。
+- 账号：大陆手机号或邮箱 + 密码。
+- 管理员 = `ADMIN_EMAILS` 里的邮箱和 `ADMIN_PHONES` 里的手机号。
 
 ## 第一次上线
 
@@ -24,7 +25,8 @@
 2. **让 GitHub 自动部署**：Cloudflare 后台 → My Profile → API Tokens → Create Token，选 “Edit Cloudflare Workers” 模板，权限里再加 “D1 → Edit”，账号选你的账号。把 Token 和 Account ID（Workers 首页右侧）加到本仓库 Settings → Secrets and variables → Actions：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。然后到 Actions → Deploy → Run workflow。第一次部署会自动创建 D1 数据库 `howmatch`。
 3. **配置密钥**：Cloudflare 后台 → Workers → howmatch → 设置 → 变量和机密，类型选“密钥”：
    - `LLM_API_KEY`：Anthropic 的 API Key（`sk-ant-` 开头，可以和宠易用同一个）就用 Claude；填阿里云百炼的 Key 就用通义千问
-   - `ADMIN_PHONES`：管理员的手机号，可以是任何人，多个用逗号分隔，例如 `13800000000,13900000001`。这些号码在网站上注册后就能看到“管理”页，改了立即生效
+   - `ADMIN_EMAILS`：管理员邮箱，多个用逗号分隔，例如 `a@example.com,b@example.com`。用这些邮箱在网站上注册后就能看到“管理”页，改了立即生效
+   - `ADMIN_PHONES`：可选，也可以用手机号指定管理员，格式同上
    - `INVITE_CODES`：可选，填了以后注册要邀请码
 4. **关掉 GitHub Pages**：本仓库 Settings → Pages → 取消发布（以后网站由 Cloudflare 提供）。
 

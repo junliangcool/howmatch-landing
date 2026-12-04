@@ -36,7 +36,8 @@ AI_DAILY_LIMIT = "20"
 MOCK = "0"
 # 密钥不要写在这里，用 Cloudflare 后台“变量和机密”或 wrangler secret put 设置：
 #   LLM_API_KEY   大模型 API Key（Anthropic 的 sk-ant-…，或百炼 / DeepSeek 的 sk-…）
-#   ADMIN_PHONES  管理员手机号，逗号分隔（这些账号能进“管理”页）
+#   ADMIN_EMAILS  管理员邮箱，逗号分隔（这些账号能进“管理”页）
+#   ADMIN_PHONES  可选，用手机号指定管理员
 #   INVITE_CODES  注册需要的邀请码，逗号分隔（不设则任何人都能注册）
 
 [observability]
