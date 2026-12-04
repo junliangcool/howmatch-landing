@@ -23,6 +23,12 @@ const swaps = [
   ["请先登录 claude.ai，并通过邀请链接打开本页。", "请先登录。"],
 ];
 for (const [a, b] of swaps) html = html.split(a).join(b);
-if (!html.includes('<link rel="icon"')) html = html.replace("</title>", '</title>\n<link rel="icon" href="/icon.svg">');
+if (!html.includes('<link rel="icon"')) html = html.replace("</title>", `</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="好马">
+<meta name="theme-color" content="#1b6a61">
+<meta name="description" content="好马：用八字和星座，帮你把关系变合。">`);
 writeFileSync(new URL("../public/index.html", import.meta.url), html);
 console.log("已写入 public/index.html，" + html.length + " 字节");
