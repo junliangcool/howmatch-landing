@@ -4,6 +4,7 @@
 // 背后调用本文件的 /api/*，所以应用代码基本不用改。
 // 登录和密码加密照搬宠易（Petvenient）的做法。
 
+import Anthropic from "@anthropic-ai/sdk";
 import { SEED } from "./seed.js";
 
 let E; // 当前请求的环境（绑定和变量）
@@ -220,7 +221,7 @@ async function dbBatch(user, b) {
   return { results: out, rev: await getRev() };
 }
 
-/* ---------- AI：OpenAI 兼容接口（通义千问 / DeepSeek / 豆包等） ---------- */
+/* ---------- AI：Claude（Key 以 sk-ant- 开头），或 OpenAI 兼容接口（通义千问 / DeepSeek 等） ---------- */
 const SYSTEM = "你是“好马”应用里的命理与星座娱乐解读助手。用简体中文回答，语气温和、具体，不做医疗、法律、投资建议，不说绝对化的预言。";
 async function callAI(user, b) {
   const prompt = String(b.prompt || "").slice(0, 8000);
@@ -232,8 +233,9 @@ async function callAI(user, b) {
   }
   await run(`INSERT INTO ai_usage (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1`, user.id, today());
   if (String(E.MOCK) === "1") return { text: "（测试模式）这是一段示例解读：你们一个偏木一个偏火，木生火，相处时一方容易照顾另一方。本周可以约一次轻松的散步，说一句：“最近辛苦了，谢谢你。”" };
-  const key = String(E.LLM_API_KEY || "").trim();
+  const key = String(E.LLM_API_KEY || E.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "").trim();
   if (!key) throw httpErr(500, "服务器还没有配置 LLM_API_KEY", "failed-precondition");
+  if (key.startsWith("sk-ant-")) return callClaude(key, prompt, b.tier === "quick");
   const model = b.tier === "quick" ? (E.LLM_QUICK_MODEL || E.LLM_MODEL || "qwen-turbo") : (E.LLM_MODEL || "qwen-plus");
   const res = await fetch(String(E.LLM_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1").replace(/\/+$/, "") + "/chat/completions", {
     method: "POST",
@@ -244,6 +246,31 @@ async function callAI(user, b) {
   const txt = await res.text();
   if (!res.ok) { console.error("llm_error", res.status, txt.slice(0, 500)); throw httpErr(502, "AI 服务暂时不可用，请稍后再试", "unavailable"); }
   try { return { text: String(JSON.parse(txt).choices[0].message.content || "") }; } catch { throw httpErr(502, "AI 返回格式异常", "unavailable"); }
+}
+
+let claudeClient = null, claudeKey = "";
+async function callClaude(key, prompt, quick) {
+  if (!claudeClient || claudeKey !== key) { claudeClient = new Anthropic({ apiKey: key, timeout: 90e3, maxRetries: 1 }); claudeKey = key; }
+  let msg;
+  try {
+    msg = await claudeClient.beta.messages.create({
+      model: E.CLAUDE_MODEL || "claude-opus-5-5",
+      max_tokens: 16000,
+      system: SYSTEM,
+      messages: [{ role: "user", content: prompt }],
+      output_config: { effort: quick ? "low" : (E.CLAUDE_EFFORT || "medium") },
+      // 安全分类器拒答时，由服务端自动换一个模型重试
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+    });
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) { console.error("claude_auth", e.status, e.message); throw httpErr(502, "AI 服务配置有误，请联系管理员", "unavailable"); }
+    if (e instanceof Anthropic.RateLimitError) { console.error("claude_rate", e.message); throw httpErr(503, "现在用的人有点多，请稍后再试", "unavailable"); }
+    if (e instanceof Anthropic.APIError) { console.error("claude_error", e.status, e.message); throw httpErr(502, "AI 服务暂时不可用，请稍后再试", "unavailable"); }
+    throw e;
+  }
+  if (msg.stop_reason === "refusal") throw httpErr(422, "这个内容 AI 暂时无法解读，换个说法试试", "failed-precondition");
+  return { text: msg.content.filter(x => x.type === "text").map(x => x.text).join("") };
 }
 
 /* ---------- 路由 ---------- */

@@ -2,12 +2,18 @@
 name = "howmatch"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
 
 # 部署时自动绑定域名（howmatch.com 需要先转到同一个 Cloudflare 账号，且没有同名 DNS 记录）
 routes = [
   { pattern = "howmatch.com", custom_domain = true },
   { pattern = "www.howmatch.com", custom_domain = true },
 ]
+
+# Claude API 不能从中国大陆和香港调用。把 Worker 固定在美国运行（照 Skiingmap 的做法），
+# 网页静态文件仍由离用户最近的节点直接提供，不受影响。
+[placement]
+region = "aws:us-east-1"
 
 [assets]
 directory = "./public"
@@ -19,8 +25,9 @@ binding = "DB"
 database_name = "howmatch"
 
 [vars]
-# AI：任何 OpenAI 兼容接口都行。默认通义千问（阿里云百炼）；用 DeepSeek 就改成
-#   LLM_BASE_URL = "https://api.deepseek.com/v1"，LLM_MODEL = "deepseek-chat"
+# AI：LLM_API_KEY 填 Anthropic 的 Key（sk-ant- 开头）就用 Claude（默认 claude-opus-5-5，可用 CLAUDE_MODEL 改）；
+# 填其他 Key 则走下面的 OpenAI 兼容接口（默认通义千问；用 DeepSeek 就改成
+#   LLM_BASE_URL = "https://api.deepseek.com/v1"，LLM_MODEL = "deepseek-chat"）
 LLM_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 LLM_MODEL = "qwen-plus"
 LLM_QUICK_MODEL = "qwen-turbo"
@@ -28,7 +35,7 @@ AI_DAILY_LIMIT = "20"
 # MOCK = "1" 时 AI 返回假数据，方便本地测试
 MOCK = "0"
 # 密钥不要写在这里，用 Cloudflare 后台“变量和机密”或 wrangler secret put 设置：
-#   LLM_API_KEY   大模型 API Key（百炼的 sk-… 或 DeepSeek 的 sk-…）
+#   LLM_API_KEY   大模型 API Key（Anthropic 的 sk-ant-…，或百炼 / DeepSeek 的 sk-…）
 #   ADMIN_PHONES  管理员手机号，逗号分隔（这些账号能进“管理”页）
 #   INVITE_CODES  注册需要的邀请码，逗号分隔（不设则任何人都能注册）
 

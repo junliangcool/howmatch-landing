@@ -2,7 +2,7 @@
 
 用八字和星座，帮你把关系变合。网址：https://howmatch.com
 
-这是 claude.ai 上好马应用的独立版，结构照搬宠易（Petvenient）：一个 Cloudflare Worker 同时提供网页和接口，数据存 Cloudflare D1，AI 用通义千问（或任何 OpenAI 兼容接口，比如 DeepSeek）。大陆可以直接打开，不需要 Claude 账号。
+这是 claude.ai 上好马应用的独立版，结构照搬宠易（Petvenient）：一个 Cloudflare Worker 同时提供网页和接口，数据存 Cloudflare D1，AI 用 Claude（Worker 固定在美国运行，所以大陆用户也能用），也可以换成通义千问等 OpenAI 兼容接口。大陆可以直接打开，不需要 Claude 账号。
 
 | 路径 | 是什么 |
 |---|---|
@@ -23,7 +23,7 @@
 1. **域名转到 Cloudflare**：Cloudflare 后台 → Add a domain → `howmatch.com`（Free）。Cloudflare 会给两个 nameserver，到 Namecheap → Domain List → Manage → Nameservers 选 Custom DNS 填进去。生效后，在 Cloudflare 的 DNS 里删掉 `howmatch.com` 和 `www` 的旧记录（指向 GitHub 的 4 条 A 记录和 CNAME），否则部署时绑不上域名。
 2. **让 GitHub 自动部署**：Cloudflare 后台 → My Profile → API Tokens → Create Token，选 “Edit Cloudflare Workers” 模板，权限里再加 “D1 → Edit”，账号选你的账号。把 Token 和 Account ID（Workers 首页右侧）加到本仓库 Settings → Secrets and variables → Actions：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。然后到 Actions → Deploy → Run workflow。第一次部署会自动创建 D1 数据库 `howmatch`。
 3. **配置密钥**：Cloudflare 后台 → Workers → howmatch → 设置 → 变量和机密，类型选“密钥”：
-   - `LLM_API_KEY`：阿里云百炼的 API Key（可以和宠易用同一个）
+   - `LLM_API_KEY`：Anthropic 的 API Key（`sk-ant-` 开头，可以和宠易用同一个）就用 Claude；填阿里云百炼的 Key 就用通义千问
    - `ADMIN_PHONES`：你的手机号（多个用逗号分隔）
    - `INVITE_CODES`：可选，填了以后注册要邀请码
 4. **关掉 GitHub Pages**：本仓库 Settings → Pages → 取消发布（以后网站由 Cloudflare 提供）。
