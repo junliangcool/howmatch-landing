@@ -10,7 +10,6 @@
 | `public/shim.js` | 在浏览器里模拟 claude.ai 的登录、数据库和 AI，背后调用本站接口 |
 | `src/worker.js` | 后端：手机号 + 密码登录、文档数据库（权限规则和 claude.ai 版一致）、AI 接口 |
 | `tools/import-artifact.mjs` | claude.ai 版更新后，用它重新导入成 `public/index.html` |
-| `index.html`、`CNAME` | 之前放在 GitHub Pages 上的球类搭子落地页。切到 Cloudflare 后可以删掉 |
 
 ## 数据和权限
 
@@ -27,7 +26,7 @@
    - `LLM_API_KEY`：阿里云百炼的 API Key（可以和宠易用同一个）
    - `ADMIN_PHONES`：你的手机号（多个用逗号分隔）
    - `INVITE_CODES`：可选，填了以后注册要邀请码
-4. **关掉 GitHub Pages**：本仓库 Settings → Pages → 取消发布，并删掉根目录的 `index.html` 和 `CNAME`（以后网站由 Cloudflare 提供）。
+4. **关掉 GitHub Pages**：本仓库 Settings → Pages → 取消发布（以后网站由 Cloudflare 提供）。
 
 ## 本地开发
 
