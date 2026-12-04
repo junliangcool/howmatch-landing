@@ -79,7 +79,9 @@ function validCreds(b) {
   if (password.length < 6 || password.length > 64) throw httpErr(400, "密码至少 6 位");
   return { phone, password };
 }
-const isAdmin = u => !!u && list(E.ADMIN_PHONES).includes(u.phone);
+// ADMIN_PHONES：一个或多个手机号，用逗号（中英文都行）或分号分隔，可带 +86、空格和横线
+const adminPhones = () => String(E.ADMIN_PHONES || "").split(/[,，;；、\n]+/).map(p => p.replace(/[^\d]/g, "").replace(/^86(?=1\d{10}$)/, "")).filter(Boolean);
+const isAdmin = u => !!u && adminPhones().includes(u.phone);
 async function newSession(user) {
   const token = randHex(24);
   await run("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)", token, user.id, now());
@@ -99,7 +101,7 @@ async function register(req, b) {
   await guardLogin(req);
   const { phone, password } = validCreds(b);
   const codes = list(E.INVITE_CODES).map(s => s.toUpperCase());
-  if (codes.length && !codes.includes(String(b.invite || "").trim().toUpperCase()) && !list(E.ADMIN_PHONES).includes(phone)) {
+  if (codes.length && !codes.includes(String(b.invite || "").trim().toUpperCase()) && !adminPhones().includes(phone)) {
     await loginFailed(req);
     throw httpErr(403, "邀请码不对");
   }
