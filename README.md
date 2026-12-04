@@ -6,7 +6,7 @@
 
 | 路径 | 是什么 |
 |---|---|
-| `public/index.html` | 应用本身，从 claude.ai 版导入，基本没改 |
+| `public/index.html` | 应用本身。最初从 claude.ai 版导入；2026-12-04 起在这里直接改（加了属相），它是正式版本 |
 | `public/shim.js` | 在浏览器里模拟 claude.ai 的登录、数据库和 AI，背后调用本站接口 |
 | `src/worker.js` | 后端：手机号 + 密码登录、文档数据库（权限规则和 claude.ai 版一致）、AI 接口 |
 | `tools/import-artifact.mjs` | claude.ai 版更新后，用它重新导入成 `public/index.html` |
@@ -37,7 +37,9 @@ printf 'MOCK=1\nADMIN_PHONES=13800000000\n' > .dev.vars
 npx wrangler dev        # http://localhost:8787 ，AI 返回测试内容
 ```
 
-## claude.ai 版更新后同步
+## claude.ai 版更新后同步（注意）
+
+从 2026-12-04 起，`public/index.html` 已经有 claude.ai 版没有的改动（属相）。直接重新导入会把这些改动覆盖掉，所以只在需要时手动合并，不要整页覆盖。
 
 在 claude.ai 打开好马，保存整页 HTML（或让 Claude 读取 artifact 后保存），然后：
 

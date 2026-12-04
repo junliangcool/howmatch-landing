@@ -137,12 +137,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 <section data-pg="log"><div id="logl"></div><h2>我的举报</h2><div id="myrp"></div></section>
 <section data-pg="set"><h2>反馈问题</h2><div class="card"><textarea id="fb" rows="2" maxlength="300" placeholder="遇到问题或有建议？写在这里"></textarea><button class="go" id="fbs" style="margin-top:8px;padding:10px;font-size:15px">提交反馈</button><div class="msg" id="fbm"></div></div>
 <h2>隐私与数据</h2><div class="card"><p style="margin:0">你自己的出生日期不会被保存，只保存推算出的八字和星座。你添加的家人亲友资料（包含出生日期，方便日后修改）保存在你自己的私密空间，管理员也看不到。人工咨询时，管理员只会看到你主动提交的那一条里的双方八字。</p><button class="ghost" id="del" style="display:none">删除我的资料</button></div></section>
-<section data-pg="disc"><div class="wh"><h2>发现</h2></div><div id="newsbox"></div><div class="lg2"><button class="lr" data-go="cel"><i style="background:#7a4fb0">★</i><span>名人同款<small>和你日柱、星座相同的名人，谁和你最合</small></span><em>›</em></button><button class="lr" data-go="find"><i style="background:#9c2f2f">✦</i><span>找缘分<small>按八字和星座看合适的人</small></span><em>›</em></button><button class="lr" data-go="match"><i style="background:#d2452f">♡</i><span>缘分<small>互相有意、对我有意、我有意</small></span><u id="hdisc"></u><em>›</em></button></div><h2>工具箱</h2><div class="lg2"><button class="lr" data-tool="comm"><i style="background:#9c2f2f">✉</i><span>沟通风格<small>怎么跟对方说话更容易被听进去</small></span><em>›</em></button><button class="lr" data-tool="kid"><i style="background:#3f8f4f">✿</i><span>孩子成长<small>学习风格与家长沟通方式</small></span><em>›</em></button><button class="lr" data-tool="str"><i style="background:#2f6fb0">☾</i><span>压力调节<small>压力倾向与日常调节</small></span><em>›</em></button><button class="lr" data-tool="team"><i style="background:#b8862b">◈</i><span>团队搭配<small>团队五行与分工</small></span><em>›</em></button><button class="lr" data-tool="day"><i style="background:#d2452f">☼</i><span>择日<small>结婚、签约、谈话等日子参考</small></span><em>›</em></button><button class="lr" data-tool="job"><i style="background:#8a8f98">✦</i><span>职业倾向<small>五行偏向与适合的方向</small></span><em>›</em></button></div></section>
+<section data-pg="disc"><div class="wh"><h2>发现</h2></div><div id="newsbox"></div><div class="lg2"><button class="lr" data-go="cel"><i style="background:#7a4fb0">★</i><span>名人同款<small>和你日柱、星座、属相相同的名人，谁和你最合</small></span><em>›</em></button><button class="lr" data-go="find"><i style="background:#9c2f2f">✦</i><span>找缘分<small>按八字、星座和属相看合适的人</small></span><em>›</em></button><button class="lr" data-go="match"><i style="background:#d2452f">♡</i><span>缘分<small>互相有意、对我有意、我有意</small></span><u id="hdisc"></u><em>›</em></button></div><h2>工具箱</h2><div class="lg2"><button class="lr" data-tool="comm"><i style="background:#9c2f2f">✉</i><span>沟通风格<small>怎么跟对方说话更容易被听进去</small></span><em>›</em></button><button class="lr" data-tool="kid"><i style="background:#3f8f4f">✿</i><span>孩子成长<small>学习风格与家长沟通方式</small></span><em>›</em></button><button class="lr" data-tool="str"><i style="background:#2f6fb0">☾</i><span>压力调节<small>压力倾向与日常调节</small></span><em>›</em></button><button class="lr" data-tool="team"><i style="background:#b8862b">◈</i><span>团队搭配<small>团队五行与分工</small></span><em>›</em></button><button class="lr" data-tool="day"><i style="background:#d2452f">☼</i><span>择日<small>结婚、签约、谈话等日子参考</small></span><em>›</em></button><button class="lr" data-tool="job"><i style="background:#8a8f98">✦</i><span>职业倾向<small>五行偏向与适合的方向</small></span><em>›</em></button></div></section>
 <section data-pg="match"><div class="tabs" id="mtb"><button data-mt="mutual">互相有意</button><button data-mt="incoming">对我有意</button><button data-mt="outgoing">我有意</button><button data-mt="favs">收藏</button></div><div class="mute" id="mhint" style="margin:0 0 8px"></div><div id="mutual"></div><div id="incoming"></div><div id="outgoing"></div><div id="favs"></div></section><section data-pg="find">
 
 
 <div class="tabs" id="tabs"><button data-m="friend">朋友</button><button data-m="partner">合作伙伴</button><button data-m="love" class="on">伴侣</button><button data-m="mentor">导师学员</button><button data-m="boss">上下级</button><button data-m="roommate">室友</button><button data-m="travel">旅伴</button></div>
-<details class="bd" id="bdet"><summary class="mute">排序依据：<b id="bdc">八字</b>　点击更改</summary><div class="tabs" id="basis" style="margin-top:8px"><button data-b="bazi" class="on">八字</button><button data-b="star">星座</button><button data-b="both">八字+星座</button></div></details>
+<details class="bd" id="bdet"><summary class="mute">排序依据：<b id="bdc">八字</b>　点击更改</summary><div class="tabs" id="basis" style="margin-top:8px"><button data-b="bazi" class="on">八字</button><button data-b="star">星座</button><button data-b="sx">属相</button><button data-b="both">综合</button></div></details>
 <div class="meta" id="lh" style="margin:0 0 8px"></div>
 <div id="list"></div>
 </section><section data-pg="tools"><div id="toolhost"></div></section><section data-pg="adm"><div id="admin" style="display:none"><h2>后台管理</h2><div class="card st" id="st"></div><h2>评价与实验</h2><div class="card" id="exp"></div><h2>今日人物</h2><div class="card" id="nadm"><div class="row"><div><label>名字</label><input id="nwn" maxlength="30" placeholder="例如：谷爱凌"></div><div><label>原名/英文名（选填）</label><input id="nwe" maxlength="40"></div></div><div class="row"><div><label>身份</label><input id="nwk" maxlength="20" placeholder="例如：滑雪运动员"></div><div><label>出生日期（公历）</label><input class="dt" id="nwd" inputmode="numeric" placeholder="19900315" maxlength="10" autocomplete="off"></div></div><label>上榜原因（一句话，80字内）</label><input id="nww" maxlength="80" placeholder="例如：今天拿下世界杯分站冠军"><label>命理看点（选填，留空自动生成）</label><textarea id="nwlk" rows="2" maxlength="240"></textarea><button class="mini" id="nwai" style="display:none">AI 帮查生日</button><button class="mini" data-nwgo="on">上架</button><button class="mini" data-nwgo="draft">存草稿</button><div class="msg" id="nwm"></div><div id="nwl" style="margin-top:8px"></div><p class="mute" style="font-size:12px;margin:6px 0 0">只做正面或中性的娱乐解读；不要上架灾难、罪案当事人和国内政治人物。</p></div><h2>公告</h2><div class="card"><input id="nt" maxlength="100" placeholder="显示在所有成员页面顶部，留空则清除"><button class="mini" id="nts" style="margin-left:0">发布 / 清除</button></div><h2>测试数据</h2><button class="ghost" id="clr" style="margin-top:0">清除假资料（demo- 开头）</button><h2>收费与订单</h2><div class="card"><div class="row"><div><label>AI 详细解读价格</label><input id="pa" placeholder="¥9" maxlength="20"></div><div><label>人工咨询价格</label><input id="ph" placeholder="¥99" maxlength="20"></div></div><label>付款说明（用户下单后看到）</label><textarea id="pt" rows="2" maxlength="300" placeholder="例如：Interac / 微信转账到 xxx，备注你的昵称"></textarea><button class="mini" style="margin-left:0" data-cfg="1">保存</button> <span class="mute" id="cfgm"></span></div><div id="ordl"></div><h2>问题报告</h2><div id="rp"></div><h2>成员管理</h2><div id="mb"></div></div></section>
@@ -193,7 +193,17 @@ const zdist=(a,b)=>Math.min(Math.abs(a-b),12-Math.abs(a-b));
 const zodiacText=(a,b)=>"星座："+ZN[a]+"与"+ZN[b]+"——"+ZD[zdist(a,b)];
 function zodiac(a,b,mode){const d=zdist(a,b),L=["同星座","相邻星座","互补星座","摩擦星座","同元素星座","磨合星座","对宫星座"],S0=[70,52,80,46,94,38,62];return{sc:S0[d],tags:[L[d]]}}
 let BASIS="bazi";
-function score(PA,PB,mode){const r=score0(PA,PB,mode),za=PA.z,zb=PB.z;if(BASIS==="bazi"||za==null||zb==null)return r;const zs=zodiac(za,zb,mode);if(BASIS==="star")return{sc:zs.sc,lo:zs.sc,hi:zs.sc,tags:zs.tags,unk:false};return{sc:Math.round(r.sc*.5+zs.sc*.5),lo:Math.round(r.lo*.5+zs.sc*.5),hi:Math.round(r.hi*.5+zs.sc*.5),tags:[...zs.tags,...r.tags],unk:r.unk}}
+const SX="鼠牛虎兔龙蛇马羊猴鸡狗猪",sxl=P=>P&&P[0]?"属"+SX[P[0][1]]:"";
+const HAI=[[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+function shengxiao(a,b){const x=a[0][1],y=b[0][1],X=SX[x],Y=SX[y];
+  if(x==y)return{sc:72,tags:["同属相"],t:"同属"+X+"，脾气和节奏相近，容易理解彼此，也容易较劲。"};
+  if(HE.some(p=>(p[0]==x&&p[1]==y)||(p[0]==y&&p[1]==x)))return{sc:92,tags:["属相六合"],t:X+"与"+Y+"六合，天生投缘，相处默契。"};
+  if(SAN.some(g=>g.includes(x)&&g.includes(y)))return{sc:85,tags:["属相三合"],t:X+"与"+Y+"三合，志同道合，适合一起做事。"};
+  if((x+6)%12==y)return{sc:40,tags:["属相相冲"],t:X+"与"+Y+"相冲，个性反差大，需要多包容、少硬碰。"};
+  if(HAI.some(p=>(p[0]==x&&p[1]==y)||(p[0]==y&&p[1]==x)))return{sc:50,tags:["属相相害"],t:X+"与"+Y+"相害，容易有误会，有话直说更好。"};
+  return{sc:64,tags:["属相平和"],t:X+"与"+Y+"无明显合冲，关系平稳。"}}
+const sxText=(a,b)=>"属相："+SX[a[0][1]]+"与"+SX[b[0][1]]+"——"+shengxiao(a,b).t;
+function score(PA,PB,mode){const r=score0(PA,PB,mode),za=PA.z,zb=PB.z,sx=shengxiao(PA,PB);if(BASIS==="bazi")return r;if(BASIS==="sx")return{sc:sx.sc,lo:sx.sc,hi:sx.sc,tags:sx.tags,unk:false};const zs=(za!=null&&zb!=null)?zodiac(za,zb,mode):null;if(BASIS==="star")return zs?{sc:zs.sc,lo:zs.sc,hi:zs.sc,tags:zs.tags,unk:false}:r;const o=sx.sc+(zs?zs.sc:0),n=zs?3:2,f=v=>Math.round((v+o)/n);return{sc:f(r.sc),lo:f(r.lo),hi:f(r.hi),tags:[...(zs?zs.tags:[]),...sx.tags,...r.tags],unk:r.unk}}
 function score0(PA,PB,mode){
   const all=[];hv(PA).forEach(a=>hv(PB).forEach(b=>all.push(calc(a,b,mode).sc)));
   return{sc:Math.round(all.reduce((x,y)=>x+y,0)/all.length),lo:Math.min(...all),hi:Math.max(...all),tags:calc(PA,PB,mode).tags,unk:PA.length<4||PB.length<4};
@@ -213,8 +223,8 @@ function explain(a,b){
   return o.join("<br>")+(note?"<br>"+note:"");
 }
 const lab=s=>s>=85?"天作之合":s>=72?"相当契合":s>=60?"互有助益":"需要磨合";
-function sc3(a,b,m){const r=score0(a,b,m),z=(a.z!=null&&b.z!=null)?zodiac(a.z,b.z,m).sc:null;return{b:r.sc,s:z,c:z==null?r.sc:Math.round((r.sc+z)/2)}}
-function scStrip(a,b,m){const v=sc3(a,b,m),it=(k,l,x)=>x==null?"":`<span class="sg${BASIS===k?" on":""}">${l} <b>${x}</b></span>`;return `<div class="strip">${it("bazi","八字",v.b)}${it("star","星座",v.s)}${it("both","综合",v.c)}${v.s!=null&&Math.abs(v.b-v.s)>=12?`<span class="meta" style="margin-left:auto">${v.b>v.s?"八字更合":"星座更合"}</span>`:""}</div>`}
+function sc3(a,b,m){const r=score0(a,b,m),z=(a.z!=null&&b.z!=null)?zodiac(a.z,b.z,m).sc:null,x=shengxiao(a,b).sc;return{b:r.sc,s:z,x,c:z==null?Math.round((r.sc+x)/2):Math.round((r.sc+z+x)/3)}}
+function scStrip(a,b,m){const v=sc3(a,b,m),it=(k,l,x)=>x==null?"":`<span class="sg${BASIS===k?" on":""}">${l} <b>${x}</b></span>`;return `<div class="strip">${it("bazi","八字",v.b)}${it("star","星座",v.s)}${it("sx","属相",v.x)}${it("both","综合",v.c)}${v.s!=null&&Math.abs(v.b-v.s)>=12?`<span class="meta" style="margin-left:auto">${v.b>v.s?"八字更合":"星座更合"}</span>`:""}</div>`}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ptxt=P=>P.map(p=>S[p[0]]+B[p[1]]).join(" ");
 const $=id=>document.getElementById(id);
@@ -246,19 +256,19 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
   function card(r,mine){
     const p=r.p;
     return `<div class="card pc"><div class="top"><div class="av" style="--ring:${ring(p.P)}">${esc((p.nick||"?").replace(/^[【\[（(][^】\]）)]*[】\]）)]/,"").trim().slice(0,1)||"?")}</div><span class="nm">${esc(p.nick)}</span><span class="sc">${HS?"":r.r.sc}</span></div>
-    <div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]:""}${p.P.length<4?"　时辰未知":""}</div>${trustLine(r.id)}${HS?"":scStrip(profiles[me].P,r.p.P,mode)}
+    <div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]+" · ":""}${sxl(p.P)}${p.P.length<4?"　时辰未知":""}</div>${trustLine(r.id)}${HS?"":scStrip(profiles[me].P,r.p.P,mode)}
     <div>${HS?[]:r.r.tags.map(t=>`<span class="tag">${t}</span>`).join("")}${HS?"":`<span class="tag">${lab(r.r.sc)}</span>`}</div>
     ${r.r.unk&&!HS?`<div class="mute">试遍时辰：${r.r.lo}–${r.r.hi}</div>`:""}
     <p style="margin:8px 0 0">${esc(p.intro)}</p>
-    <button class="like ${mine.includes(r.id)?"on":""}" data-id="${r.id}">${mine.includes(r.id)?"已表达好感":"想认识TA"}</button><button class="mini" data-fav="${r.id}">${(likes[me]?.fav||[]).includes(r.id)?"★ 已收藏":"☆ 收藏"}</button>${HS?"":`<button class="mini" data-more="${r.id}">${opn.has(r.id)?"收起":"详情"}</button>`}<button class="mini" data-hide="${r.id}">不感兴趣</button><button class="mini" data-rp="${r.id}">${reported.has(r.id)?"已举报":"举报"}</button>${rpBox(r.id)}${ai&&!HS?`<button class="mini" data-ai="read:${r.id}">AI解读</button>`:""}${aiOut["r_"+r.id]?`<div class="mute" style="margin-top:8px;white-space:pre-wrap">${esc(aiOut["r_"+r.id])}</div>`:""}${opn.has(r.id)?`<div class="mute" style="margin-top:8px">${explain(profiles[me].P,r.p.P)}${profiles[me].z!=null&&r.p.z!=null?"<br>"+zodiacText(profiles[me].z,r.p.z):""}</div>`:""}</div>`;
+    <button class="like ${mine.includes(r.id)?"on":""}" data-id="${r.id}">${mine.includes(r.id)?"已表达好感":"想认识TA"}</button><button class="mini" data-fav="${r.id}">${(likes[me]?.fav||[]).includes(r.id)?"★ 已收藏":"☆ 收藏"}</button>${HS?"":`<button class="mini" data-more="${r.id}">${opn.has(r.id)?"收起":"详情"}</button>`}<button class="mini" data-hide="${r.id}">不感兴趣</button><button class="mini" data-rp="${r.id}">${reported.has(r.id)?"已举报":"举报"}</button>${rpBox(r.id)}${ai&&!HS?`<button class="mini" data-ai="read:${r.id}">AI解读</button>`:""}${aiOut["r_"+r.id]?`<div class="mute" style="margin-top:8px;white-space:pre-wrap">${esc(aiOut["r_"+r.id])}</div>`:""}${opn.has(r.id)?`<div class="mute" style="margin-top:8px">${explain(profiles[me].P,r.p.P)}${profiles[me].z!=null&&r.p.z!=null?"<br>"+zodiacText(profiles[me].z,r.p.z):""}<br>${sxText(profiles[me].P,r.p.P)}</div>`:""}</div>`;
   }
   const KA=id=>"o_"+hs("ai"+id).toString(36);
   const cpl=id=>{const c=rel.ct?.[id];if(!c)return null;const P=c.P.map(x=>[...x]);P.z=c.z;return{nick:c.n,P,z:c.z,intro:"",pu:[],_c:1,rl:c.rl||"",nt:c.nt||"",age:ageOf(c.d)}};
   const getP=id=>profiles[id]||cpl(id);
   const defCat=(my,p)=>{const pr=["love","partner","friend","mentor","boss","roommate","travel"],o=pr.filter(x=>(my.pu||[]).includes(x)&&(p.pu||[]).includes(x)),k=o[0]||pr.find(x=>(p.pu||[]).includes(x));return DEFC[k]||"其他"};
-  function scoreBox(my,p,c){const bz=score0(my.P,p.P,"friend").sc,zz=(my.z!=null&&p.z!=null)?zodiac(my.z,p.z,"friend").sc:null;return `<small class="sbz">合度</small><span class="sg on"><b>${c}</b></span><small class="sbz">八字 ${bz}${zz!=null?"<br>星座 "+zz:""}</small>`}
-  function relInfo(my,p,m){const r=score0(my.P,p.P,m),zs=(my.z!=null&&p.z!=null)?zodiac(my.z,p.z,m):null;return{c:zs?Math.round((r.sc+zs.sc)/2):r.sc,tags:[...(zs?zs.tags:[]),...r.tags].slice(0,4)}}
-  const chartTxt=P=>ptxt(P)+(P.z!=null?" "+ZN[P.z]:"");
+  function scoreBox(my,p,c){const bz=score0(my.P,p.P,"friend").sc,zz=(my.z!=null&&p.z!=null)?zodiac(my.z,p.z,"friend").sc:null,xx=shengxiao(my.P,p.P).sc;return `<small class="sbz">合度</small><span class="sg on"><b>${c}</b></span><small class="sbz">八字 ${bz}${zz!=null?"<br>星座 "+zz:""}<br>属相 ${xx}</small>`}
+  function relInfo(my,p,m){const r=score0(my.P,p.P,m),zs=(my.z!=null&&p.z!=null)?zodiac(my.z,p.z,m):null,sx=shengxiao(my.P,p.P);return{c:zs?Math.round((r.sc+zs.sc+sx.sc)/3):Math.round((r.sc+sx.sc)/2),tags:[...(zs?zs.tags:[]),...sx.tags,...r.tags].slice(0,4)}}
+  const chartTxt=P=>ptxt(P)+(P.z!=null?" "+ZN[P.z]:"")+" "+sxl(P);
   window.__tlpeople=()=>{const my=profiles[me];if(!my||!my.P)return[];const L=[{k:"me",n:"我自己（"+(my.nick||"")+"）",P:my.P.map(q=>[...q]),z:my.z}];people(my).forEach(x=>{if(x.p&&x.p.P)L.push({k:x.id,n:(x.p.nick||"?")+(x.p.rl?"（"+x.p.rl+"）":x.cat?"（"+x.cat+"）":""),P:x.p.P.map(q=>[...q]),z:x.p.z})});return L};
   function people(my){
     const mine=likes[me]?.to||[],fav=likes[me]?.fav||[],out=[];
@@ -367,19 +377,19 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const first=explain(my.P,p.P).split("<br>")[0];
     const circ=(()=>{const cn=Object.values(rel.circ||{}).filter(c=>(c.m||[]).includes(id)).map(c=>c.n);return cn.length?`<div class="mute">所在圈：${cn.map(esc).join("、")}</div>`:""})();
     const rh=roleHint(my,p);
-    return `<div class="card">${head}<div class="pbody">${wkBlock(x,my)}${(()=>{const g=ageAdv(p,cat);if(!g)return "";return `<div class="sec"><div class="sh">年龄阶段 · ${g.st}（${g.a} 岁）</div>${g.warn?`<div class="ob" style="color:var(--acc)">${g.warn}</div>`:g.tips.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.7">${g.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<div class="ob">${g.st}阶段，按平等、尊重的方式相处即可。</div>`}</div>`})()}<div class="sec"><div class="sh">你们的合度</div><div class="rl"><span>${r.tags.join("　")}</span></div><div class="ob">${first}</div>${rh?`<div class="ob">${rh}</div>`:""}${lowBlock(my,p,r.c)}</div><div class="sec"><div class="sh">相处进展</div>${progBlock(id)}</div><div class="sec"><div class="sh">想更深入</div><div class="paid" style="margin-top:6px">${aib?`<div class="pd1">${aib}<div class="mute">AI 详细解读：约 400 字，说明契合点、摩擦点和具体建议。</div></div>`:""}${canW?`<div class="pd1"><button class="pb" data-huo="${id}">${qo.has(id)?"收起":"人工咨询 "+esc(PH())}</button><div class="mute">真人回复你的具体问题。管理员只会看到双方八字，不含生日。</div></div>`:""}${form}${hoh}</div>${txt?`<div class="rb">${esc(txt)}</div>`:""}</div><details class="fold" style="margin-top:14px"><summary>TA 的资料 · 分类 · 名人同款</summary><div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]:""}${p.nt?"　"+esc(p.nt):""}　分类 <select class="cs" data-cat="${id}">${CATS.map(c=>`<option${c===cat?" selected":""}>${c}</option>`).join("")}</select></div>${circ}${p.P?celLine(p.P,p.z):""}</details></div></div>`;
+    return `<div class="card">${head}<div class="pbody">${wkBlock(x,my)}${(()=>{const g=ageAdv(p,cat);if(!g)return "";return `<div class="sec"><div class="sh">年龄阶段 · ${g.st}（${g.a} 岁）</div>${g.warn?`<div class="ob" style="color:var(--acc)">${g.warn}</div>`:g.tips.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.7">${g.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<div class="ob">${g.st}阶段，按平等、尊重的方式相处即可。</div>`}</div>`})()}<div class="sec"><div class="sh">你们的合度</div><div class="rl"><span>${r.tags.join("　")}</span></div><div class="ob">${first}</div>${rh?`<div class="ob">${rh}</div>`:""}${lowBlock(my,p,r.c)}</div><div class="sec"><div class="sh">相处进展</div>${progBlock(id)}</div><div class="sec"><div class="sh">想更深入</div><div class="paid" style="margin-top:6px">${aib?`<div class="pd1">${aib}<div class="mute">AI 详细解读：约 400 字，说明契合点、摩擦点和具体建议。</div></div>`:""}${canW?`<div class="pd1"><button class="pb" data-huo="${id}">${qo.has(id)?"收起":"人工咨询 "+esc(PH())}</button><div class="mute">真人回复你的具体问题。管理员只会看到双方八字，不含生日。</div></div>`:""}${form}${hoh}</div>${txt?`<div class="rb">${esc(txt)}</div>`:""}</div><details class="fold" style="margin-top:14px"><summary>TA 的资料 · 分类 · 名人同款</summary><div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]+" · ":""}${sxl(p.P)}${p.nt?"　"+esc(p.nt):""}　分类 <select class="cs" data-cat="${id}">${CATS.map(c=>`<option${c===cat?" selected":""}>${c}</option>`).join("")}</select></div>${circ}${p.P?celLine(p.P,p.z):""}</details></div></div>`;
   }
   function ucHead(){
     const el=$("uc");if(!el)return;const my=profiles[me];
     if(!my){if($("bme"))$("bme").textContent="";el.innerHTML=`<div class="ucm"><div class="av">?</div><div class="ucn"><span class="nm">还没有资料</span><div class="meta">先填写“我的资料”，才能使用关系功能</div></div><button class="pb" data-ms2="pro">去填写</button></div>`;return}
     const all=people(my),wd=all.filter(x=>rel.done?.[WK()+"|"+x.id]).length,sk=streak();
     $("bme").textContent=(all.length-wd)||"";
-    el.innerHTML=`<div class="ucm"><div class="av" style="--ring:${ring(my.P)}">${esc(initialOf(my.nick))}</div><div class="ucn"><span class="nm">${esc(my.nick)}</span><div class="meta">${ptxt(my.P)}${my.z!=null?" · "+ZN[my.z]:""}</div></div><button class="pb" data-ms2="pro">编辑资料</button></div><div class="ucs"><div><b>${all.length}</b><small>关系</small></div><div><b>${wd}/${all.length}</b><small>本周相处</small></div><div><b>${sk}</b><small>连续周</small></div></div>`;
+    el.innerHTML=`<div class="ucm"><div class="av" style="--ring:${ring(my.P)}">${esc(initialOf(my.nick))}</div><div class="ucn"><span class="nm">${esc(my.nick)}</span><div class="meta">${ptxt(my.P)}${my.z!=null?" · "+ZN[my.z]:""} · ${sxl(my.P)}</div></div><button class="pb" data-ms2="pro">编辑资料</button></div><div class="ucs"><div><b>${all.length}</b><small>关系</small></div><div><b>${wd}/${all.length}</b><small>本周相处</small></div><div><b>${sk}</b><small>连续周</small></div></div>`;
   }
   function recList(){
     const el=$("recl");if(!el)return;const my=profiles[me],ct=rel.ct||{},ids=Object.keys(ct).sort((a,b)=>ct[b].t-ct[a].t);
     $("recc").textContent="已记录 "+ids.length+" 位";
-    el.innerHTML=ids.length?`<div class="card" style="padding:4px 16px">${ids.map(id=>{const c=ct[id],P=c.P.map(q=>[...q]);let sm="",sb="";if(my&&my.P){try{const q={P,z:c.z},r=relInfo(my,q,"friend"),bz=score0(my.P,P,"friend").sc,zz=(my.z!=null&&c.z!=null)?zodiac(my.z,c.z,"friend").sc:null;sb=`<span class="sgw">${scoreBox(my,q,r.c)}</span>`;sm=""}catch(e){}}return `<div class="rr"><div class="av" style="--ring:${ring(P)};width:40px;height:40px;font-size:16px">${esc(initialOf(c.n))}</div><div class="pn"><span class="nm">${esc(c.n)}</span><div class="meta">${esc(c.rl||"")} · ${esc(c.cat||"其他")}${c.nt?" · "+esc(c.nt):""}</div><div class="meta">${ptxt(P)}${c.z!=null?" · "+ZN[c.z]:""}</div>${sm}</div>${sb}<button class="mini" data-ec="${id}">编辑</button><button class="mini" data-delc="${id}">删除</button></div>`}).join("")}</div>`:'<div class="empty"><b>✧</b>还没有记录<br><small>把家人、朋友、同事的资料记在这里，关系页会自动给出相处建议</small></div>';
+    el.innerHTML=ids.length?`<div class="card" style="padding:4px 16px">${ids.map(id=>{const c=ct[id],P=c.P.map(q=>[...q]);let sm="",sb="";if(my&&my.P){try{const q={P,z:c.z},r=relInfo(my,q,"friend"),bz=score0(my.P,P,"friend").sc,zz=(my.z!=null&&c.z!=null)?zodiac(my.z,c.z,"friend").sc:null;sb=`<span class="sgw">${scoreBox(my,q,r.c)}</span>`;sm=""}catch(e){}}return `<div class="rr"><div class="av" style="--ring:${ring(P)};width:40px;height:40px;font-size:16px">${esc(initialOf(c.n))}</div><div class="pn"><span class="nm">${esc(c.n)}</span><div class="meta">${esc(c.rl||"")} · ${esc(c.cat||"其他")}${c.nt?" · "+esc(c.nt):""}</div><div class="meta">${ptxt(P)}${c.z!=null?" · "+ZN[c.z]:""} · ${sxl(P)}</div>${sm}</div>${sb}<button class="mini" data-ec="${id}">编辑</button><button class="mini" data-delc="${id}">删除</button></div>`}).join("")}</div>`:'<div class="empty"><b>✧</b>还没有记录<br><small>把家人、朋友、同事的资料记在这里，关系页会自动给出相处建议</small></div>';
   }
   function logTab(){
     const el=$("logl");if(!el)return;
@@ -431,9 +441,9 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const x=people(my).find(y=>y.id===id),both=(my.pu||[]).filter(m=>(p.pu||[]).includes(m)),ts=both.length?both:(p.pu||[]);
     aiOut["a_"+id]="AI 思考中…";arch();
     try{
-      const info=(q,w)=>`${w}：星座${q.z!=null?ZN[q.z]:"未知"}；介绍：${q.intro||"（无）"}`;
+      const info=(q,w)=>`${w}：星座${q.z!=null?ZN[q.z]:"未知"}；${sxl(q.P)}；介绍：${q.intro||"（无）"}`;
       const r0=relInfo(my,p,"friend"),lines=(p._c||!ts.length)?`${x?x.cat:"关系"}：综合${r0.c}分（${r0.tags.join("、")}）`:ts.map(m=>{const r=relInfo(my,p,m);return `${MN[m]}：综合${r.c}分（${r.tags.join("、")}）`}).join("\n");
-      const r=await ai(AB+`请为下面两位写一份详细的关系解读（约400字）：先一句话总评，再逐一分析每种关系的契合点、可能的摩擦点和一条具体相处建议，最后给出整体建议。如果综合分低于60，请单独用一小段说明这对关系的主要摩擦点和三条具体可做的事。不要做吉凶断言，不要预测命运，结尾说明仅供参考。\n关系类别（用户自己的分类）：${x?x.cat:"未分类"}\n各关系得分：\n${lines}\n八字要点：${explain(my.P,p.P).replace(/<br>/g,"；")}\n${my.z!=null&&p.z!=null?zodiacText(my.z,p.z)+"\n":""}${info(my,"我")}\n${info(p,"对方")}`,{modelTier:"default",cache:false});
+      const r=await ai(AB+`请为下面两位写一份详细的关系解读（约400字）：先一句话总评，再逐一分析每种关系的契合点、可能的摩擦点和一条具体相处建议，最后给出整体建议。如果综合分低于60，请单独用一小段说明这对关系的主要摩擦点和三条具体可做的事。不要做吉凶断言，不要预测命运，结尾说明仅供参考。\n关系类别（用户自己的分类）：${x?x.cat:"未分类"}\n各关系得分：\n${lines}\n八字要点：${explain(my.P,p.P).replace(/<br>/g,"；")}\n${my.z!=null&&p.z!=null?zodiacText(my.z,p.z)+"\n":""}${sxText(my.P,p.P)}\n${info(my,"我")}\n${info(p,"对方")}`,{modelTier:"default",cache:false});
       const text=r.text.trim();aiOut["a_"+id]=text;await upd("reports/"+me,{[k]:{text,t:Date.now()}});
     }catch(e){aiOut["a_"+id]=e.code==="not_granted"?"需要允许页面使用 Claude 才能生成。":e.code==="rate_limited"?"请求太频繁，请稍后再试。":"生成失败，请稍后再试。";R("ai",(e.code||"")+" "+(e.message||""))}
     arch();
@@ -456,8 +466,8 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
       return ask("adm",AB+`你是一个小型交友平台的运营顾问。请根据下面的数据，用不超过250字给出：1）最该优先处理的问题（最多3条，涉及骚扰或欺诈的单独标出）；2）匹配分数是否已有证据说明有用（样本很少时要明说证据不足）；3）下一步三条具体建议。\n成员数：${Object.keys(profiles).length}；好感记录：${nl}；评价：${RT.length}条，联系上${rs.length}条，平均星数${rs.length?(rs.reduce((s,x)=>s+x.st,0)/rs.length).toFixed(1):"无"}。\n待处理的问题报告：\n${rl.slice(0,15).join("\n")||"（无）"}`);
     }
     if(!my||!p)return;
-    const info=(q,w)=>`${w}：星座${q.z!=null?ZN[q.z]:"未知"}；想找：${(q.pu||[]).map(x=>MN[x]||x).join("、")}；介绍：${q.intro||"（无）"}`;
-    if(t==="read"){const r=score(my.P,p.P,mode);return ask("r_"+id,AB+`请写约120字的“相处参考”：结合匹配结果和双方介绍，说明可能的互补点与摩擦点，并给一条具体可做的相处建议。结尾一句话说明仅供参考。\n关系类型：${MN[mode]}\n匹配分数：${r.sc}（${r.tags.join("、")}）\n八字要点：${explain(my.P,p.P).replace(/<br>/g,"；")}\n${my.z!=null&&p.z!=null?zodiacText(my.z,p.z)+"\n":""}${info(my,"我")}\n${info(p,"对方")}`)}
+    const info=(q,w)=>`${w}：星座${q.z!=null?ZN[q.z]:"未知"}；${sxl(q.P)}；想找：${(q.pu||[]).map(x=>MN[x]||x).join("、")}；介绍：${q.intro||"（无）"}`;
+    if(t==="read"){const r=score(my.P,p.P,mode);return ask("r_"+id,AB+`请写约120字的“相处参考”：结合匹配结果和双方介绍，说明可能的互补点与摩擦点，并给一条具体可做的相处建议。结尾一句话说明仅供参考。\n关系类型：${MN[mode]}\n匹配分数：${r.sc}（${r.tags.join("、")}）\n八字要点：${explain(my.P,p.P).replace(/<br>/g,"；")}\n${my.z!=null&&p.z!=null?zodiacText(my.z,p.z)+"\n":""}${sxText(my.P,p.P)}\n${info(my,"我")}\n${info(p,"对方")}`)}
     if(t==="ice")return ask("i_"+id,AB+`请写 3 条不同风格的开场白（轻松、真诚、带一个具体话题），每条不超过40字，基于双方介绍里的共同点；不要问生日八字，不要油腻。用1.2.3.编号。\n${info(my,"我")}\n${info(p,"对方")}`);
   }
   const ring=P=>{const c=cnt(P),t=c.reduce((a,b)=>a+b,0);let a=0;return "conic-gradient("+c.map((n,i)=>{const s=a;a+=n/t*100;return "var(--e"+i+") "+s+"% "+a+"%"}).join(",")+")"};
@@ -472,20 +482,21 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const my=profiles[me],el=$("celv");
     if(!my||!my.P){el.innerHTML='<div class="card"><b>先看看你自己</b><p class="mute">输入出生日期后，才能找到和你相同的名人。</p><button class="go" data-go="wel">输入出生日期</button></div>';return}
     const L=celData(),dk=my.P[2][0]+"-"+my.P[2][1],ds=my.P[2][0];
-    const row=(c,sc)=>'<div class="cl">'+(sc!=null?'<u>'+sc+'</u>':'')+'<b>'+esc(c.n)+'</b><small>'+(c.e?esc(c.e)+'　':'')+esc(c.k)+' · '+esc(c.f)+' · '+esc(c.d)+'</small><small>'+c.y+' 年生　'+ZN[c.z]+'</small><div class="pil">'+ptag(c.P)+'</div></div>';
+    const row=(c,sc)=>'<div class="cl">'+(sc!=null?'<u>'+sc+'</u>':'')+'<b>'+esc(c.n)+'</b><small>'+(c.e?esc(c.e)+'　':'')+esc(c.k)+' · '+esc(c.f)+' · '+esc(c.d)+'</small><small>'+c.y+' 年生　'+ZN[c.z]+' · '+sxl(c.P)+'</small><div class="pil">'+ptag(c.P)+'</div></div>';
     const FO=["影视","音乐","体育","政治","商业","科学","文学","艺术","时尚","社会","皇室","宗教","媒体","探索","美食","学术"],flt=c=>!celF||c.f===celF;
     const same0=L.filter(c=>c.P[2][0]+"-"+c.P[2][1]===dk),ds20=L.filter(c=>c.P[2][0]===ds&&c.z===my.z&&!same0.includes(c));
     const top0=L.map(c=>({c,s:score0(my.P,c.P,"friend").sc})).sort((a,b)=>b.s-a.s||(a.c.n<b.c.n?-1:1));
-    const topAll=top0.slice(0,8).map(o=>o.c),fc={};[...same0,...ds20,...topAll].forEach(c=>fc[c.f]=(fc[c.f]||0)+1);
+    const sx0=top0.filter(o=>o.c.P[0][1]===my.P[0][1]&&!same0.includes(o.c)&&!ds20.includes(o.c));const topAll=top0.slice(0,8).map(o=>o.c),fc={};[...same0,...ds20,...topAll,...sx0.slice(0,8).map(o=>o.c)].forEach(c=>fc[c.f]=(fc[c.f]||0)+1);
     if(celF&&!fc[celF])celF="";
-    const same=same0.filter(flt),ds2=ds20.filter(flt),top=top0.filter(o=>flt(o.c)).slice(0,8);
+    const same=same0.filter(flt),ds2=ds20.filter(flt),top=top0.filter(o=>flt(o.c)).slice(0,8),sxs=sx0.filter(o=>flt(o.c)).slice(0,8);
     const grp=arr=>FO.filter(f=>arr.some(c=>c.f===f)).map(f=>'<div class="gh2">'+f+' · '+arr.filter(c=>c.f===f).length+'</div>'+arr.filter(c=>c.f===f).map(c=>row(c)).join("")).join("");
     const sec=(t,sub,arr,f,g)=>arr.length?'<h2>'+t+'</h2><div class="lg2">'+(sub?'<div class="cl"><small>'+sub+'</small></div>':'')+(g?g(arr):arr.map(f).join(""))+'</div>':'';
     const fs=FO.filter(f=>fc[f]);
-    el.innerHTML='<div class="card"><div class="pil" style="font-size:24px;margin-top:0">'+ptag(my.P)+'</div><div class="mute">'+S[ds]+'日主　'+ZN[my.z]+'</div></div>'
+    el.innerHTML='<div class="card"><div class="pil" style="font-size:24px;margin-top:0">'+ptag(my.P)+'</div><div class="mute">'+S[ds]+'日主　'+ZN[my.z]+'　'+sxl(my.P)+'</div></div>'
      +(fs.length>1?'<div class="cf"><button data-cf2=""'+(celF===""?' class="on"':'')+'>全部</button>'+fs.map(f=>'<button data-cf2="'+f+'"'+(celF===f?' class="on"':'')+'>'+f+'<small>'+fc[f]+'</small></button>').join("")+'</div>':'')
      +sec("日柱相同的名人","日柱（出生那一天的干支）和你一样，约六十天才轮到一次。",same,null,grp)
      +sec("日主和星座都相同","日主都是"+S[ds]+"，星座都是"+ZN[my.z]+"。",ds2,null,grp)
+     +sec("属相相同的名人","都"+sxl(my.P)+"，按八字合度排前 8 位。",sxs,o=>row(o.c,o.s))
      +sec("和你最合的名人"+(celF?"（"+celF+"）":""),"按八字推算的合度排序，只看日柱、年柱和月柱。",top,o=>row(o.c,o.s))
      +(()=>{const pp=people(my).map(x=>({n:x.p.nick||'?',h:celLine(x.p.P,x.p.z)})).filter(o=>o.h);return pp.length?'<h2>你身边人的名人同款</h2>'+pp.map(o=>'<div class="cl"><b>'+esc(o.n)+'</b>'+o.h+'</div>').join(''):''})()
      +'<p class="mute" style="font-size:12px">名人库不对外展示，只显示与你和你身边的人相同的名人。名人出生日期来自公开资料，华人名人已逐一核对，其余未逐一核实，且只收录部分名人，没有出生时辰，八字只含年月日三柱。结果仅供娱乐，不代表命运或任何评价。</p>'}
@@ -503,7 +514,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
   $("addp").onclick=()=>route("rec");
   $("wgo").onclick=async()=>{const ds=$("wd").value,m=$("wm");m.textContent="";if(!vd(ds))return m.textContent="出生日期请输入 8 位数字，例如 19900315";if(!canW)return m.textContent="你目前只有查看权限";
     try{const P=pillars(ds,$("wt").value),z=zsign(+ds.slice(5,7),+ds.slice(8,10));await db.doc(selfPath).set({P,z,ts:Date.now()});const c5=cnt(P),lk=c5.map((n,i)=>n==0?EN[i]:"").join("");
-      $("wsum").innerHTML=`<div class="pil" style="font-size:26px;margin-top:0">${ptag(P)}</div><div class="mute">五行　${c5.map((n,i)=>`<span class="el e${i}">${EN[i]}<b>${n}</b></span>`).join("")}${lk?"　缺"+lk:""}　星座：${ZN[z]}</div>`;$("wf").style.display="none";$("wres").style.display="block"}
+      $("wsum").innerHTML=`<div class="pil" style="font-size:26px;margin-top:0">${ptag(P)}</div><div class="mute">五行　${c5.map((n,i)=>`<span class="el e${i}">${EN[i]}<b>${n}</b></span>`).join("")}${lk?"　缺"+lk:""}　星座：${ZN[z]}　属相：${SX[P[0][1]]}</div>`;$("wf").style.display="none";$("wres").style.display="block"}
     catch(x){m.textContent="保存失败："+(x.code||"");R("self",(x.code||"")+" "+(x.message||""))}};
   route("rel");
   function render(){
@@ -521,7 +532,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const inc=Object.keys(likes).filter(id=>id!==me&&profiles[id]&&(likes[id].to||[]).includes(me)&&!mine.includes(id)&&!hid.includes(id));
     $("bdg").textContent=$("hnew").textContent=$("hdisc").textContent=inc.length||"";$("incoming").innerHTML=inc.length?inc.map(id=>card({id,p:profiles[id],r:score(my.P,profiles[id].P,mode)},mine)).join(""):'<div class="empty"><b>✧</b>暂时还没有人对你表达好感<br><small>把资料写得更具体，更容易被看到</small></div>';
     const c5=cnt(my.P),lk=c5.map((n,i)=>n==0?EN[i]:"").join("");
-    $("mybazi").innerHTML=`<h2>我的八字</h2><div class="card"><div class="pil" style="font-size:26px;margin-top:0">${ptag(my.P)}</div><div class="mute">五行　${c5.map((n,i)=>`<span class="el e${i}">${EN[i]}<b>${n}</b></span>`).join("")}${lk?"　缺"+lk:""}${my.P.length<4?"　（时辰未知）":""}${my.z!=null?"　星座："+ZN[my.z]:"　星座：未填（重新输入生日并保存即可补充）"}</div></div>`;
+    $("mybazi").innerHTML=`<h2>我的八字</h2><div class="card"><div class="pil" style="font-size:26px;margin-top:0">${ptag(my.P)}</div><div class="mute">五行　${c5.map((n,i)=>`<span class="el e${i}">${EN[i]}<b>${n}</b></span>`).join("")}${lk?"　缺"+lk:""}${my.P.length<4?"　（时辰未知）":""}${my.z!=null?"　星座："+ZN[my.z]:"　星座：未填（重新输入生日并保存即可补充）"}　属相：${SX[my.P[0][1]]}</div></div>`;
     arch();
     const mu=mine.filter(id=>profiles[id]&&(likes[id]?.to||[]).includes(me));
     const fv0=likes[me]?.fav||[],cd2=id=>card({id,p:profiles[id],r:score(my.P,profiles[id].P,mode)},mine);
@@ -708,7 +719,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     try{const r=await ai(AB+`请把下面这段交友介绍润色成 60 到 120 字，真诚自然、有具体细节，不夸大，不含联系方式和精确住址。如果内容太少，在末尾用括号提示还可以补充什么。只输出润色后的介绍。\n想找：${pu.join("、")||"未选"}\n原文：${t||"（还没写，请给一个通用模板，留出可填写的细节）"}`,{modelTier:"quick",cache:false});$("in").value=r.text.trim().slice(0,200);fm.textContent="已生成，可再修改后点保存"}
     catch(x){fm.textContent=x.code==="not_granted"?"需要允许页面使用 Claude 才能生成":"生成失败，请稍后再试";R("ai",(x.code||"")+" "+(x.message||""))}
   };
-  $("basis").onclick=e=>{const b=e.target.dataset.b;if(!b)return;BASIS=b;$("bdc").textContent=({bazi:"八字",star:"星座",both:"八字+星座"})[b];[...$("basis").children].forEach(x=>x.classList.toggle("on",x.dataset.b==b));render()};
+  $("basis").onclick=e=>{const b=e.target.dataset.b;if(!b)return;BASIS=b;$("bdc").textContent=({bazi:"八字",star:"星座",sx:"属相",both:"综合（八字+星座+属相）"})[b];[...$("basis").children].forEach(x=>x.classList.toggle("on",x.dataset.b==b));render()};
   if(isAdmin){
     $("nts").onclick=async()=>{try{await putCfg({text:$("nt").value.trim()});$("nt").value=""}catch(x){$("gate").textContent="公告失败："+(x.code||"")}};
     $("clr").onclick=async e=>{
@@ -742,13 +753,13 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
   const ZT=["冲劲十足、想到就做","稳扎稳打、认准不放","好奇多变、反应快","重感情、护短","自带舞台光环","细节控、追求完美","讲审美、会平衡","深沉专注、爆发力强","自由乐观、爱冒险","目标感强、能扛事","特立独行、点子多","浪漫共情、有艺术感"];
   const EF=["开拓和成长","表达和曝光","稳定和承载","决断和执行","智慧和变通"];
   const nwP=it=>{if(!it||!vd(it.d||""))return null;const P=pillars(it.d);P.z=zsign(+it.d.slice(5,7),+it.d.slice(8,10));return P};
-  const nwLook=(it,P)=>{if(it.look)return esc(it.look);const c=cnt(P),mx=c.indexOf(Math.max(...c)),lk=c.map((n,i)=>n==0?EN[i]:"").join("");return DMT[P[2][0]]+"。星座是"+ZN[P.z]+"，"+ZT[P.z]+"。五行里"+EN[mx]+"最旺，"+EF[mx]+"是TA的强项"+(lk?"；八字缺"+lk+"，这块常靠身边的人来补":"")+"。"};
+  const nwLook=(it,P)=>{if(it.look)return esc(it.look);const c=cnt(P),mx=c.indexOf(Math.max(...c)),lk=c.map((n,i)=>n==0?EN[i]:"").join("");return DMT[P[2][0]]+"。星座是"+ZN[P.z]+"，"+ZT[P.z]+"，生肖"+sxl(P)+"。五行里"+EN[mx]+"最旺，"+EF[mx]+"是TA的强项"+(lk?"；八字缺"+lk+"，这块常靠身边的人来补":"")+"。"};
   const nwRole=(my,P)=>{const a=SE[my[2][0]],b=SE[P[2][0]];return a==b?["同类人","你们日主同为"+EN[a]+"，像照镜子：一个眼神就懂，也容易互不相让。"]:gen(b)==a?["你的贵人","TA的"+EN[b]+"生你的"+EN[a]+"：TA天然能给你能量和机会。"]:gen(a)==b?["你是TA的福星","你的"+EN[a]+"生TA的"+EN[b]+"：你在，TA更顺。"]:ke(b)==a?["鞭策你的人","TA的"+EN[b]+"克你的"+EN[a]+"：有压力，但能逼你成长。"]:["你镇得住TA","你的"+EN[a]+"克TA的"+EN[b]+"：TA再强势，在你面前也会收着点。"]};
   const nwFun=s=>s>=85?"要是认识，大概率一见如故。":s>=72?"做朋友很舒服，合作也顺。":s>=60?"各有所长，能互相补位。":"适合隔着屏幕吃瓜，真共事要多点耐心。";
-  const nwRel=(my,P)=>{const r=score0(my.P,P,"friend"),z=my.z!=null?zodiac(my.z,P.z,"friend"):null,c=z?Math.round((r.sc+z.sc)/2):r.sc;return{c,b:r.sc,s:z?z.sc:null,tags:[...(z?z.tags:[]),...r.tags].slice(0,4)}};
+  const nwRel=(my,P)=>{const r=score0(my.P,P,"friend"),z=my.z!=null?zodiac(my.z,P.z,"friend"):null,sx=shengxiao(my.P,P),c=z?Math.round((r.sc+z.sc+sx.sc)/3):Math.round((r.sc+sx.sc)/2);return{c,b:r.sc,s:z?z.sc:null,x:sx.sc,tags:[...(z?z.tags:[]),...sx.tags,...r.tags].slice(0,4)}};
   const nwVis=()=>NW.filter(x=>x.st==="on"||(isAdmin&&x.st==="draft")).sort((a,b)=>(b.day||"").localeCompare(a.day||"")||(b.t||0)-(a.t||0));
   const nwDay=s=>{if(!s)return"";const t=new Date(),k=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),y=new Date(t-864e5);return s===k(t)?"今天":s===k(y)?"昨天":+s.slice(5,7)+"月"+(+s.slice(8,10))+"日"};
-  function nwRow(it){const P=nwP(it);if(!P)return"";const my=profiles[me],r=my&&my.P?nwRel(my,P):null;return '<button class="lr" data-nd="'+esc(it.id)+'"><i style="background:'+["#3e9b5f","#e2573f","#c9962e","#8c95a3","#3a78c2"][SE[P[2][0]]]+'">'+esc((it.n||"?").slice(0,1))+'</i><span>'+esc(it.n)+(it.st==="draft"?' <span class="sg">草稿</span>':'')+'<small>'+esc(it.why||it.k||"")+'</small><small>'+S[P[2][0]]+'日主 · '+ZN[P.z]+' · '+nwDay(it.day)+'</small></span>'+(r?'<b style="font-size:22px;font-weight:300;color:var(--acc)">'+r.c+'</b>':'')+'<em>›</em></button>'}
+  function nwRow(it){const P=nwP(it);if(!P)return"";const my=profiles[me],r=my&&my.P?nwRel(my,P):null;return '<button class="lr" data-nd="'+esc(it.id)+'"><i style="background:'+["#3e9b5f","#e2573f","#c9962e","#8c95a3","#3a78c2"][SE[P[2][0]]]+'">'+esc((it.n||"?").slice(0,1))+'</i><span>'+esc(it.n)+(it.st==="draft"?' <span class="sg">草稿</span>':'')+'<small>'+esc(it.why||it.k||"")+'</small><small>'+S[P[2][0]]+'日主 · '+ZN[P.z]+' · '+sxl(P)+' · '+nwDay(it.day)+'</small></span>'+(r?'<b style="font-size:22px;font-weight:300;color:var(--acc)">'+r.c+'</b>':'')+'<em>›</em></button>'}
   function renderNewsBox(){const el=$("newsbox");if(!el)return;const L=nwVis();if(!L.length){el.innerHTML="";return}const d0=L[0].day,T=L.filter(x=>x.day===d0).slice(0,3);
     el.innerHTML='<h2 style="margin-top:4px">今日人物　<span style="font-weight:400">上新闻的人，和你合不合</span></h2><div class="lg2">'+T.map(nwRow).join("")+(L.length>T.length?'<button class="lr" data-go="news"><span style="text-align:center;color:var(--acc)">查看全部 '+L.length+' 位</span></button>':'')+'</div>'}
   function renderNews(){const el=$("newsv"),L=nwVis();if(!L.length){el.innerHTML='<div class="empty"><b>☼</b>今天的人物还在路上，晚点再来看看。</div>';return}
@@ -758,13 +769,13 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const my=profiles[me],c5=cnt(P),r=my&&my.P?nwRel(my,P):null,ro=r?nwRole(my.P,P):null;$("bkt").textContent=it.n;
     let h='<div class="card"><div class="top"><div class="av" style="--ring:'+ring(P)+'">'+esc((it.n||"?").slice(0,1))+'</div><div class="pn"><span class="nm">'+esc(it.n)+'</span><div class="meta">'+(it.e?esc(it.e)+"　":"")+esc(it.k||"")+'</div></div></div>'
       +(it.why?'<div class="rb" style="white-space:normal">📰 '+esc(it.why)+'</div>':'')
-      +'<div class="pil">'+ptag(P)+'</div><div class="meta">'+it.d.slice(0,4)+' 年生　'+ZN[P.z]+'　'+c5.map((n,i)=>'<span class="el e'+i+'">'+EN[i]+'<b>'+n+'</b></span>').join("")+'</div>'
+      +'<div class="pil">'+ptag(P)+'</div><div class="meta">'+it.d.slice(0,4)+' 年生　'+ZN[P.z]+' · '+sxl(P)+'　'+c5.map((n,i)=>'<span class="el e'+i+'">'+EN[i]+'<b>'+n+'</b></span>').join("")+'</div>'
       +'<div class="sec"><div class="sh">命理看点</div><p style="margin:6px 0 0">'+nwLook(it,P)+'</p></div></div>';
     if(!r)h+='<div class="card"><b>TA和你合不合？</b><p class="mute" style="margin:4px 0 0">输入你的出生日期，马上看你和'+esc(it.n)+'的合度。</p><button class="go" data-go="wel">输入出生日期</button></div>';
     else{h+='<div class="card"><div class="sh">和你合不合</div><div class="top" style="margin-top:10px"><div class="pn"><span class="nm">'+lab(r.c)+'</span><div class="meta">'+nwFun(r.c)+'</div></div><span class="sc">'+r.c+'</span></div>'
-      +'<div class="strip"><span class="sg">八字 <b>'+r.b+'</b></span>'+(r.s!=null?'<span class="sg">星座 <b>'+r.s+'</b></span>':'')+'</div><div>'+r.tags.map(t=>'<span class="tag">'+t+'</span>').join("")+'</div>'
+      +'<div class="strip"><span class="sg">八字 <b>'+r.b+'</b></span>'+(r.s!=null?'<span class="sg">星座 <b>'+r.s+'</b></span>':'')+'<span class="sg">属相 <b>'+r.x+'</b></span></div><div>'+r.tags.map(t=>'<span class="tag">'+t+'</span>').join("")+'</div>'
       +'<div class="wk"><div class="wkh">TA 是你的</div><b>'+ro[0]+'</b><div>'+ro[1]+'</div></div>'
-      +'<div class="mute" style="margin-top:8px;font-size:14px">'+explain(my.P,P)+(my.z!=null?"<br>"+zodiacText(my.z,P.z):"")+'</div>';
+      +'<div class="mute" style="margin-top:8px;font-size:14px">'+explain(my.P,P)+(my.z!=null?"<br>"+zodiacText(my.z,P.z):"")+"<br>"+sxText(my.P,P)+'</div>';
       const pp=people(my).filter(x=>x.p&&x.p.P).map(x=>({n:x.p.nick||"?",s:nwRel(x.p,P).c})).sort((a,b)=>b.s-a.s).slice(0,3);
       if(pp.length)h+='<div class="sec"><div class="sh">TA和你身边谁最合</div>'+pp.map(o=>'<div class="rl"><b>'+esc(o.n)+'</b><span class="sg on">'+o.s+'</span><span>'+lab(o.s)+'</span></div>').join("")+'</div>';
       h+='<button class="pb" data-nwshare="1">生成分享图</button>'+(ai?'<button class="pb dim" data-nwai="1">'+(nwAi[it.id]?"重新生成":"AI 趣味解读")+'</button>':'')
@@ -776,14 +787,14 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const wrap=(t,y,s,c,mw)=>{g.font="400 "+s+"px "+F;let line="",ys=y;for(const ch of t){if(g.measureText(line+ch).width>mw){tx(line,ys,s,c);line=ch;ys+=s*1.45}else line+=ch}if(line)tx(line,ys,s,c);return ys};
     tx("今日人物 · 和我合不合",150,40,"#ffc53d",600);tx(it.n,270,96,"#fff",700);
     let y=it.why?wrap(it.why.length>46?it.why.slice(0,45)+"…":it.why,350,36,"#d6ebe7",880)+20:330;
-    tx(ptxt(P)+"　"+ZN[P.z],y+60,40,"#d6ebe7");
+    tx(ptxt(P)+"　"+ZN[P.z]+"　"+sxl(P),y+60,40,"#d6ebe7");
     g.beginPath();g.arc(W/2,y+330,190,0,7);g.fillStyle="rgba(255,255,255,.1)";g.fill();g.lineWidth=10;g.strokeStyle="#ffc53d";g.stroke();
     tx(String(r.c),y+380,170,"#fff",300);tx(lab(r.c),y+590,64,"#ffc53d",700);tx("TA 是我的「"+ro[0]+"」",y+680,46,"#fff",600);wrap(nwFun(r.c),y+760,38,"#d6ebe7",880);
     tx("我的八字　"+ptxt(my.P),H-210,36,"#d6ebe7");tx("好马 howmatch.com · 测测你和TA合不合",H-120,38,"#fff",600);tx("仅供娱乐",H-66,28,"rgba(255,255,255,.6)");return cv.toDataURL("image/png")}
   $("ndv").onclick=async e=>{const D=e.target.dataset,it=NW.find(x=>x.id===ndId),P=nwP(it),my=profiles[me];if(!it||!P)return;
     if(D.nwshare&&my&&my.P){const r=nwRel(my,P);nwShare=nwCard(it,P,my,r,nwRole(my.P,P));renderND();return}
     if(D.nwai&&ai&&my&&my.P){const r=nwRel(my,P),ro=nwRole(my.P,P);nwAi[it.id]="AI 思考中…";renderND();
-      try{const q=await ai(AB+"请用轻松幽默的娱乐口吻，写一段 120 字以内的“吃瓜命理”小解读：先一句话点出这位新闻人物的八字/星座性格看点（只说性格，不评价其新闻事件的是非，不预测健康、官司、生死或运势吉凶），再说 TA 和我合在哪、要注意什么。不要编造资料里没有的信息。\n人物："+it.n+"（"+(it.k||"")+"），上新闻原因："+(it.why||"")+"\n人物八字："+ptxt(P)+"，"+ZN[P.z]+"\n我的八字："+ptxt(my.P)+(my.z!=null?"，"+ZN[my.z]:"")+"\n合度："+r.c+"（"+lab(r.c)+"），关系标签："+r.tags.join("、")+"，TA是我的："+ro[0],{modelTier:"quick",cache:false});nwAi[it.id]=q.text.trim()}
+      try{const q=await ai(AB+"请用轻松幽默的娱乐口吻，写一段 120 字以内的“吃瓜命理”小解读：先一句话点出这位新闻人物的八字/星座/属相性格看点（只说性格，不评价其新闻事件的是非，不预测健康、官司、生死或运势吉凶），再说 TA 和我合在哪、要注意什么。不要编造资料里没有的信息。\n人物："+it.n+"（"+(it.k||"")+"），上新闻原因："+(it.why||"")+"\n人物八字："+ptxt(P)+"，"+ZN[P.z]+"，"+sxl(P)+"\n我的八字："+ptxt(my.P)+(my.z!=null?"，"+ZN[my.z]:"")+"，"+sxl(my.P)+"\n合度："+r.c+"（"+lab(r.c)+"），关系标签："+r.tags.join("、")+"，TA是我的："+ro[0],{modelTier:"quick",cache:false});nwAi[it.id]=q.text.trim()}
       catch(x){nwAi[it.id]=x.code==="not_granted"?"需要允许页面使用 Claude 才能生成。":"生成失败，请稍后再试。";R("ai",(x.code||"")+" "+(x.message||""))}renderND()}};
   const nwOpen=e=>{const b=e.target.closest("[data-nd]");if(b){ndId=b.dataset.nd;nwShare="";route("nd")}};
   $("newsbox").onclick=nwOpen;$("newsv").onclick=nwOpen;
