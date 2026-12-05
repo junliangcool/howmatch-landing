@@ -298,20 +298,23 @@ async function refreshNews(force) {
   const doc = r ? JSON.parse(r.data) : { items: [] }, items = Array.isArray(doc.items) ? doc.items : [];
   if (!force && items.some(x => x.auto && x.day === day)) return { skipped: "今天已经更新过了", added: 0 };
   let list;
-  if (String(E.MOCK) === "1") list = [{ n: "测试人物", e: "", k: "演员", d: "1990-03-15", why: "测试模式生成的示例人物" }];
+  if (String(E.MOCK) === "1") list = [{ n: "测试人物", e: "", k: "演员", d: "1990-03-15", why: "测试模式生成的示例人物", ev: "这是测试模式下的事件介绍：某某在某活动上的表现引发网友热议，相关话题登上热搜。", src: "微博热搜" }];
   else {
     const key = aiKey();
     if (!key.startsWith("sk-ant-")) throw httpErr(400, "自动更新需要 Anthropic 的 Key（网络搜索功能）", "failed-precondition");
     if (!claudeClient || claudeKey !== key) { claudeClient = new Anthropic({ apiKey: key, timeout: 90e3, maxRetries: 1 }); claudeKey = key; }
     const recent = [...new Set(items.slice(0, 40).map(x => x.n))].join("、");
-    const prompt = `今天是 ${day}（北京时间）。请用网络搜索，找出过去一两天在中国大陆互联网（微博热搜、抖音、百度热榜、体育和财经新闻等）讨论度最高的 5 位真实公众人物，比如演员、歌手、运动员、企业家、科学家、作家。
+    const prompt = `今天是 ${day}（北京时间）。请用网络搜索查看最近三天中国大陆的网络热搜榜（微博热搜、百度热搜、抖音热榜、头条热榜等），从榜上找出热度最高、因为具体事件上榜的 5 位真实公众人物，比如演员、歌手、运动员、企业家、科学家、作家。
 要求：
-- 不要选政治人物、灾难或刑事案件当事人、未成年人、普通素人，也不要负面丑闻为主的人。
+- 人物必须真的出现在最近三天的热搜榜上，并且能说清是什么事件让 TA 上了热搜。
+- 不要选政治人物、灾难或刑事案件当事人、未成年人、普通素人，也不要以负面丑闻为主的人。
 - 尽量换新面孔，不要重复这些最近已经上过的人：${recent || "（无）"}。
 - 每个人必须查到准确的公历出生日期（年-月-日），查不到或有争议就换一个人。
-- why 写这个人今天为什么上新闻，客观中性，30 字以内。
+- why：热搜标题式的一句话，25 字以内。
+- ev：把这个热搜事件简单介绍一下，发生了什么、为什么引起讨论，客观中性，60 到 120 字。
+- src：上的是哪个榜，例如“微博热搜”。
 只输出一个 JSON 数组，不要任何其他文字或 Markdown：
-[{"n":"中文常用名","e":"英文名或原名，没有就空","k":"身份，10 字以内","d":"YYYY-MM-DD","why":"上新闻的原因"}]`;
+[{"n":"中文常用名","e":"英文名或原名，没有就空","k":"身份，10 字以内","d":"YYYY-MM-DD","why":"热搜一句话","ev":"事件介绍","src":"微博热搜"}]`;
     const messages = [{ role: "user", content: prompt }];
     let msg;
     for (let i = 0; i < 5; i++) {
@@ -334,7 +337,7 @@ async function refreshNews(force) {
     const n = clip(o && o.n, 30), d = clip(o && o.d, 10);
     if (!n || !okDate(d) || seen.has(n)) continue;
     seen.add(n);
-    add.push({ id: "a" + day.replace(/-/g, "") + Math.random().toString(36).slice(2, 7), n, e: clip(o.e, 40), k: clip(o.k, 20), d, why: clip(o.why, 80), look: "", day, st: "on", auto: 1, t: now - add.length });
+    add.push({ id: "a" + day.replace(/-/g, "") + Math.random().toString(36).slice(2, 7), n, e: clip(o.e, 40), k: clip(o.k, 20), d, why: clip(o.why, 80), ev: clip(o.ev, 200), src: clip(o.src, 12), look: "", day, st: "on", auto: 1, t: now - add.length });
     if (add.length >= 6) break;
   }
   if (!add.length) return { skipped: "这次没找到合适的人物", added: 0 };
