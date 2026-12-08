@@ -291,6 +291,7 @@ async function callClaude(key, prompt, quick) {
 /* ---------- 今日人物：每天北京时间早上 7 点用 Claude + 网络搜索自动更新 ---------- */
 const aiKey = () => String(E.LLM_API_KEY || E.ANTHROPIC_API_KEY || "").trim().replace(/^["']|["']$/g, "").trim();
 const okDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return false; const t = new Date(d + "T00:00:00Z"); return !isNaN(t) && t.toISOString().slice(0, 10) === d && +m[1] >= 1900 && t < new Date(); };
+const FIELDS = ["娱乐", "体育", "科技", "商业", "科学", "航天", "文化", "政治", "军事", "社会"];
 const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 async function refreshNews(force) {
   const day = today();
@@ -298,23 +299,26 @@ async function refreshNews(force) {
   const doc = r ? JSON.parse(r.data) : { items: [] }, items = Array.isArray(doc.items) ? doc.items : [];
   if (!force && items.some(x => x.auto && x.day === day)) return { skipped: "今天已经更新过了", added: 0 };
   let list;
-  if (String(E.MOCK) === "1") list = [{ n: "测试人物", e: "", k: "演员", d: "1990-03-15", why: "测试模式生成的示例人物", ev: "这是测试模式下的事件介绍：某某在某活动上的表现引发网友热议，相关话题登上热搜。", src: "微博热搜" }];
+  if (String(E.MOCK) === "1") list = [{ n: "测试人物", e: "", k: "演员", f: "娱乐", b: "热搜榜", d: "1990-03-15", why: "测试模式生成的示例人物", ev: "这是测试模式下的事件介绍：某某在某活动上的表现引发网友热议，相关话题登上热搜。", src: "微博热搜" }, { n: "测试科学家", e: "", k: "航天员", f: "航天", b: "国家榜", d: "1980-06-01", why: "测试模式：国家榜示例", ev: "这是测试模式下的国家榜事件介绍。", src: "央视新闻" }];
   else {
     const key = aiKey();
     if (!key.startsWith("sk-ant-")) throw httpErr(400, "自动更新需要 Anthropic 的 Key（网络搜索功能）", "failed-precondition");
     if (!claudeClient || claudeKey !== key) { claudeClient = new Anthropic({ apiKey: key, timeout: 90e3, maxRetries: 1 }); claudeKey = key; }
     const recent = [...new Set(items.slice(0, 40).map(x => x.n))].join("、");
-    const prompt = `今天是 ${day}（北京时间）。请用网络搜索查看最近三天中国大陆的网络热搜榜（微博热搜、百度热搜、抖音热榜、头条热榜等），从榜上找出热度最高、因为具体事件上榜的 5 位真实公众人物，比如演员、歌手、运动员、企业家、科学家、作家。
+    const prompt = `今天是 ${day}（北京时间）。请用网络搜索查看最近三天中国大陆的网络热搜榜（微博热搜、百度热搜、抖音热榜、头条热榜等），从榜上找出热度最高、因为具体事件上榜的 5 位真实公众人物，比如演员、歌手、运动员、企业家、科学家、作家（b 填“热搜榜”）。
+再看最近三天的国家级要闻榜（新华社、人民日报、央视新闻的要闻头条，以及微博要闻榜、百度热搜里的国家大事），另外找 4 位因国家大事上新闻的人物（b 填“国家榜”）。这 4 位要分属不同领域，尽量覆盖商业（企业家、大公司负责人）、文化（作家、导演、艺术家、文化遗产传承人）、科技与科学（科学家、院士、工程师、航天员）、体育（为国争光的运动员），以及国际政治（访华或在国际大事里出现的外国元首和政要）。
 要求：
-- 人物必须真的出现在最近三天的热搜榜上，并且能说清是什么事件让 TA 上了热搜。
-- 不要选政治人物、灾难或刑事案件当事人、未成年人、普通素人，也不要以负面丑闻为主的人。
+- 人物必须真的出现在最近三天的这些榜上，并且能说清是什么事件让 TA 上了榜。
+- 不要选中国的党政领导人和官员，不要选灾难或刑事案件当事人、未成年人、普通素人，也不要以负面丑闻为主的人。
+- f：人物的领域，只能从这些里选一个：${FIELDS.join("、")}。
+- 全部 9 位人物合起来，领域要尽量分散，同一个领域最多 3 位。
 - 尽量换新面孔，不要重复这些最近已经上过的人：${recent || "（无）"}。
 - 每个人必须查到准确的公历出生日期（年-月-日），查不到或有争议就换一个人。
 - why：热搜标题式的一句话，25 字以内。
 - ev：把这个热搜事件简单介绍一下，发生了什么、为什么引起讨论，客观中性，60 到 120 字。
-- src：上的是哪个榜，例如“微博热搜”。
+- src：具体是哪个榜或哪家媒体，例如“微博热搜”“央视新闻”。
 只输出一个 JSON 数组，不要任何其他文字或 Markdown：
-[{"n":"中文常用名","e":"英文名或原名，没有就空","k":"身份，10 字以内","d":"YYYY-MM-DD","why":"热搜一句话","ev":"事件介绍","src":"微博热搜"}]`;
+[{"n":"中文常用名","e":"英文名或原名，没有就空","k":"身份，10 字以内","f":"领域","b":"热搜榜或国家榜","d":"YYYY-MM-DD","why":"一句话","ev":"事件介绍","src":"微博热搜"}]`;
     const messages = [{ role: "user", content: prompt }];
     let msg;
     for (let i = 0; i < 5; i++) {
@@ -337,8 +341,8 @@ async function refreshNews(force) {
     const n = clip(o && o.n, 30), d = clip(o && o.d, 10);
     if (!n || !okDate(d) || seen.has(n)) continue;
     seen.add(n);
-    add.push({ id: "a" + day.replace(/-/g, "") + Math.random().toString(36).slice(2, 7), n, e: clip(o.e, 40), k: clip(o.k, 20), d, why: clip(o.why, 80), ev: clip(o.ev, 200), src: clip(o.src, 12), look: "", day, st: "on", auto: 1, t: now - add.length });
-    if (add.length >= 6) break;
+    add.push({ id: "a" + day.replace(/-/g, "") + Math.random().toString(36).slice(2, 7), n, e: clip(o.e, 40), k: clip(o.k, 20), f: FIELDS.includes(clip(o.f, 4)) ? clip(o.f, 4) : "", b: clip(o.b, 4) === "国家榜" ? "国家榜" : "热搜榜", d, why: clip(o.why, 80), ev: clip(o.ev, 200), src: clip(o.src, 12), look: "", day, st: "on", auto: 1, t: now - add.length });
+    if (add.length >= 9) break;
   }
   if (!add.length) return { skipped: "这次没找到合适的人物", added: 0 };
   const data = { ...doc, items: [...add, ...items].slice(0, 80), t: now };
