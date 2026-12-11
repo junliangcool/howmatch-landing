@@ -157,7 +157,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 </section><section data-pg="tools"><div id="toolhost"></div></section><section data-pg="adm"><div id="admin" style="display:none"><h2>后台管理</h2><div class="card st" id="st"></div><h2>评价与实验</h2><div class="card" id="exp"></div><h2>今日人物</h2><div class="card" id="nadm"><div class="row"><div><label>名字</label><input id="nwn" maxlength="30" placeholder="例如：谷爱凌"></div><div><label>原名/英文名（选填）</label><input id="nwe" maxlength="40"></div></div><div class="row"><div><label>身份</label><input id="nwk" maxlength="20" placeholder="例如：滑雪运动员"></div><div><label>出生日期（公历）</label><input class="dt" id="nwd" inputmode="numeric" placeholder="19900315" maxlength="10" autocomplete="off"></div></div><label>上榜原因（一句话，80字内）</label><input id="nww" maxlength="80" placeholder="例如：今天拿下世界杯分站冠军"><label>热搜事件介绍（选填，200字内）</label><textarea id="nwev" rows="2" maxlength="200" placeholder="简单说说发生了什么"></textarea><label>命理看点（选填，留空自动生成）</label><textarea id="nwlk" rows="2" maxlength="240"></textarea><button class="mini" id="nwai" style="display:none">AI 帮查生日</button><button class="mini" id="nwauto">AI 立即更新今日人物</button><button class="mini" data-nwgo="on">上架</button><button class="mini" data-nwgo="draft">存草稿</button><div class="msg" id="nwm"></div><div id="nwl" style="margin-top:8px"></div><p class="mute" style="font-size:12px;margin:6px 0 0">每天早上 7 点会用 AI 搜索当天热点人物自动上架 5 位左右，你可以随时下架或手动添加。只做正面或中性的娱乐解读；不要上架灾难、罪案当事人和国内政治人物。</p></div><h2>公告</h2><div class="card"><input id="nt" maxlength="100" placeholder="显示在所有成员页面顶部，留空则清除"><button class="mini" id="nts" style="margin-left:0">发布 / 清除</button></div><h2>测试数据</h2><button class="ghost" id="clr" style="margin-top:0">清除假资料（demo- 开头）</button><h2>收费与订单</h2><div class="card"><div class="row"><div><label>AI 详细解读价格</label><input id="pa" placeholder="¥9" maxlength="20"></div><div><label>人工咨询价格</label><input id="ph" placeholder="¥99" maxlength="20"></div></div><label>付款说明（用户下单后看到）</label><textarea id="pt" rows="2" maxlength="300" placeholder="例如：Interac / 微信转账到 xxx，备注你的昵称"></textarea><button class="mini" style="margin-left:0" data-cfg="1">保存</button> <span class="mute" id="cfgm"></span></div><div id="ordl"></div><h2>问题报告</h2><div id="rp"></div><h2>成员管理</h2><div id="mb"></div></div></section>
 </div>
 <nav id="nav"><button data-nav="wel"><i>⌂</i>首页</button><button data-nav="rel" class="on"><i>♡</i>关系<b id="bme"></b></button><button data-nav="disc"><i>✦</i>发现<b id="bdg"></b></button><button data-nav="me"><i>◐</i>我</button><button data-nav="adm" id="navadm" style="display:none"><i>⚙</i>管理</button></nav>
-<p class="note">howmatch.com　版本 2026.12.11-bz1　仅供文化娱乐与参考。「想认识TA」的记录对本群成员可见。填了出生时间的按出生地真太阳时排日柱、时柱（23 点起算次日子时），节气按交接时刻精确到分钟。</p>
+<p class="note">howmatch.com　版本 2026.12.11-bz2　仅供文化娱乐与参考。「想认识TA」的记录对本群成员可见。填了出生时间的按出生地真太阳时排日柱、时柱（23 点起算次日子时），节气按交接时刻精确到分钟。</p>
 
 <script src="/shim.js"></script>
 <script src="/solar.js?v=1"></script>
@@ -386,6 +386,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const lv=pct<=.3?"身弱":pct<=.5?"偏弱":pct<=.7?"偏强":"身强";
     const g=[0,0,0,0,0];P.forEach((p,i)=>{if(i!==2)g[rof(dm,SE[p[0]])]++;g[rof(dm,BE[p[1]])]++});
     return{d,dm,c,t,X,sup,pct,ling,mEl,lv,g}}
+  const aiBz=(id,nm)=>ai?`<button class="pb" data-bzai="${esc(id)}" style="margin-top:10px">✦ AI 详细解读${esc(nm)}的八字、星座和属相</button><div class="rb bzo" data-bzo="${esc(id)}" ${aiOut["bz_"+id]?"":"hidden"}>${esc(aiOut["bz_"+id]||"")}</div>`:"";
   function bzDetail(id,p){
     const P=p&&p.P;if(!P||P.length<3)return '<div class="ob">没有出生日期，无法排八字。到“家人亲友”里编辑，补上生日即可。</div>';
     const A=bzA(P),{d,dm,c,t,X}=A,full=P.length===4,col=e=>`var(--e${e})`,nm=p.nick||"TA";
@@ -405,7 +406,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     if((ly+6)%12===db0)ex.push("流年冲日支，感情和家里容易有变化，多沟通");else if(HE.some(q=>(q[0]==ly&&q[1]==db0)||(q[0]==db0&&q[1]==ly)))ex.push("流年合日支，人缘和感情运较好");
     const rl=p.rl||"",ch=`<div class="ob" style="color:var(--ink)">${esc(DMT[d])}。${p.z!=null?"星座"+ZN[p.z]+"，"+ZT[p.z]+"。":""}${sxl(P)}。</div>`;
     const lyHtml=`<div class="ob"><b style="color:var(--ink)">${ny} 年 ${S[LY[0]]}${B[LY[1]]}年</b>：天干${S[LY[0]]}${EN[e1]}是TA的${ls}（${xi.includes(e1)?"喜用":"忌"}），地支${B[LY[1]]}${EN[e2]}${xi.includes(e2)?"也是喜用":"是忌神"}。${gn===2?"整体偏顺，适合推进想做的事。":gn===1?"有顺有逆，稳中求进。":"阻力偏多，宜守不宜冲，身边人多给些支持。"}<br>${lg}之年：${LYT[lg]}。${ex.length?"<br>"+ex.join("；")+"。":""}</div>`;
-    const aiB=ai?`<button class="pb" data-bzai="${esc(id)}" style="margin-top:10px">✦ AI 详细解读${esc(nm)}的八字</button><div class="rb bzo" data-bzo="${esc(id)}" ${aiOut["bz_"+id]?"":"hidden"}>${esc(aiOut["bz_"+id]||"")}</div>`:"";
+    const aiB="";
     return `${tbl}
 <div class="sh" style="margin-top:14px">五行分布</div>${bars}<div class="ob">五行共 ${t} 个（天干地支各算一个）。${(()=>{const m=c.map((n,i)=>n===c[most]?EN[i]:"").filter(Boolean);return m.length>1?m.join("、")+"一样多":EN[most]+"最多"})()}${lack.length?"，缺"+lack.join("、"):"，五行俱全"}。${A.ling?"生在"+EN[A.mEl]+"月，日主得令":"生在"+EN[A.mEl]+"月，日主不得令"}。</div>
 <div class="sh" style="margin-top:14px">日主强弱与喜用神</div><div class="ob" style="color:var(--ink)">日主 <b class="e${dm}">${S[d]}${EN[dm]}</b>　帮身的五行 ${A.sup}/${t} 个　<b>${A.lv}</b></div><div class="ob">${why}</div><div style="margin-top:6px;font-size:13px">喜用神 ${xi.map(kk).join("")}<span class="mute" style="margin-left:8px">忌</span> ${ji.map(e=>`<span class="e${e}" style="font-size:13px;margin-right:6px">${EN[e]}</span>`).join("")}</div><div class="ob">开运小贴士（娱乐）：多用${xi.map(e=>LUCK[e][0]).join("、")}；有利方向${xi.map(e=>LUCK[e][1]).join("、")}。</div>
@@ -415,8 +416,52 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
   document.addEventListener("click",async e=>{const b=e.target.closest("[data-bzai]");if(!b||!ai)return;const id=b.dataset.bzai,p=getP(id);if(!p||!p.P)return;
     const P=p.P,A=bzA(P),d=A.d,k="bz_"+id,show=t=>{aiOut[k]=t;document.querySelectorAll(".bzo").forEach(x=>{if(x.dataset.bzo===id){x.hidden=false;x.textContent=t}})};
     const LY=pillars(dkey(new Date()))[0];show("AI 思考中…");b.disabled=true;
-    try{const r=await ai(AB+"请用温和、具体的口吻，为用户身边的一个人写一份八字详细解读（约400字）。分四段，每段前加一个小标题，不要使用 Markdown 符号：\n【性格底色】日主、五行和十神说明TA是什么样的人，优点和容易卡住的地方；\n【五行喜忌】五行强弱和喜用神，生活里怎么扬长补短；\n【今年流年】"+new Date().getFullYear()+"年对TA的影响，只谈节奏和心态，不预测具体事件；\n【怎么和TA相处】结合TA和用户的关系，给两条具体建议。\n不要预测命运吉凶、健康、寿命，不要做绝对化断言，结尾一句说明仅供参考。\n关系：TA是用户的"+(p.rl||"身边人")+(p.age!=null?"，"+p.age+" 岁":"")+"\n八字："+ptxt(P)+(P.length<4?"（时辰未知）":"")+"\n十神（年月日时天干）："+P.map((q,i)=>i===2?"日主":ssOf(d,q[0])).join(" ")+"\n五行：木"+A.c[0]+" 火"+A.c[1]+" 土"+A.c[2]+" 金"+A.c[3]+" 水"+A.c[4]+"\n日主："+S[d]+EN[A.dm]+"，"+A.lv+"，"+(A.ling?"得令":"不得令")+"；喜用神："+A.X.xi.map(e=>EN[e]).join("、")+"\n十神分布："+SSG.map((x,i)=>x+A.g[i]).join(" ")+"\n今年流年："+S[LY[0]]+B[LY[1]]+"\n星座："+(p.z!=null?ZN[p.z]:"未知")+"；属相："+SX[P[0][1]],{modelTier:"default",cache:false});show(r.text.trim())}
+    try{const r=await ai(AB+"请用温和、具体的口吻，为用户身边的一个人写一份八字、星座和属相的详细解读（约500字）。分五段，每段前加一个小标题，不要使用 Markdown 符号：\n【性格底色】日主、五行和十神说明TA是什么样的人，优点和容易卡住的地方；\n【五行喜忌】五行强弱和喜用神，生活里怎么扬长补短；\n【星座属相】星座和属相分别说明TA的哪些特点，和八字看到的哪里一致、哪里互补；\n【今年流年】"+new Date().getFullYear()+"年对TA的影响，只谈节奏和心态，不预测具体事件；\n【怎么和TA相处】结合TA和用户的关系，给两条具体建议。\n不要预测命运吉凶、健康、寿命，不要做绝对化断言，结尾一句说明仅供参考。\n关系：TA是用户的"+(p.rl||"身边人")+(p.age!=null?"，"+p.age+" 岁":"")+"\n八字："+ptxt(P)+(P.length<4?"（时辰未知）":"")+"\n十神（年月日时天干）："+P.map((q,i)=>i===2?"日主":ssOf(d,q[0])).join(" ")+"\n五行：木"+A.c[0]+" 火"+A.c[1]+" 土"+A.c[2]+" 金"+A.c[3]+" 水"+A.c[4]+"\n日主："+S[d]+EN[A.dm]+"，"+A.lv+"，"+(A.ling?"得令":"不得令")+"；喜用神："+A.X.xi.map(e=>EN[e]).join("、")+"\n十神分布："+SSG.map((x,i)=>x+A.g[i]).join(" ")+"\n今年流年："+S[LY[0]]+B[LY[1]]+"\n星座："+(p.z!=null?ZN[p.z]:"未知")+"；属相："+SX[P[0][1]],{modelTier:"default",cache:false});show(r.text.trim())}
     catch(x){show(x.message&&x.code!=="internal"?x.message:"生成失败，请稍后再试。");R("ai",(x.code||"")+" "+(x.message||""))}finally{b.disabled=false}});
+  // ---- 关系人详情：星座、属相详细分析 ----
+  const ZEL4=["火象","土象","风象","水象"],ZMOD=["本位（基本）","固定","变动"],ZRUL=["火星","金星","水星","月亮","太阳","水星","金星","冥王星","木星","土星","天王星","海王星"];
+  const ZMODT=["开创型：爱起头、行动快，后劲靠兴趣","坚持型：认定了就不轻易改，稳也倔","适应型：灵活多变，善沟通，也容易摇摆"];
+  const ZELT=["热情、直接、有行动力","务实、稳定、重感官和安全感","理性、爱交流、重思想和自由","感性、重情绪、直觉强"];
+  const ZDET=[["勇敢果断、敢为人先、坦率真诚","急躁冲动、三分钟热度、不爱认输","喜欢直来直去，吵完就忘；跟TA说话别绕弯子，给TA主动权"],
+   ["踏实可靠、有耐心、懂生活享受","固执、慢热、占有欲强","安全感第一，靠长期的稳定打动；别催TA，别临时改计划"],
+   ["聪明机灵、好奇心强、会聊天","善变、没耐心、容易分心","需要新鲜感和聊得来；多陪TA聊天，给TA自由"],
+   ["重感情、顾家、照顾人细致","敏感多虑、情绪起伏、爱翻旧账","需要被在乎；多表达关心，别在情绪上和TA讲道理"],
+   ["自信大方、有领导力、慷慨热心","好面子、爱被关注、有点霸道","需要被欣赏；当众夸TA，私下再提意见"],
+   ["细心严谨、追求完美、靠谱","挑剔、爱操心、对自己太苛刻","用行动表达爱；记住TA在意的小细节，别嫌TA唠叨"],
+   ["优雅讲理、懂平衡、人缘好","犹豫不决、怕冲突、有时讨好","重和谐与审美；给TA时间做决定，吵架时别冷战"],
+   ["专注深刻、洞察力强、忠诚","多疑、记仇、控制欲强","要信任和坦诚；别对TA隐瞒，答应的事要做到"],
+   ["乐观开朗、爱自由、视野开阔","粗心、坐不住、承诺随意","需要空间和一起探索；约TA旅行、聊理想，别管太紧"],
+   ["有目标、能吃苦、责任心强","严肃、压抑情绪、工作狂","慢热但长情；尊重TA的计划，帮TA放松"],
+   ["独立有主见、点子多、讲平等","疏离、叛逆、不按常理","当朋友式的伴；尊重TA的独特，别用传统规矩框TA"],
+   ["浪漫温柔、共情力强、有艺术感","逃避现实、优柔寡断、易被影响","需要被理解；多些温柔和仪式感，别太冷硬"]];
+  const SXD=[["机灵、反应快、会持家","多疑、爱算计小事","和龙、猴三合，和牛六合；和马相冲、和羊相害"],
+   ["勤恳、踏实、有耐力","固执、不善表达","和蛇、鸡三合，和鼠六合；和羊相冲、和马相害"],
+   ["勇敢、有魄力、讲义气","冲动、好胜、不服管","和马、狗三合，和猪六合；和猴相冲、和蛇相害"],
+   ["温和、细腻、有分寸","怕冲突、容易退缩","和羊、猪三合，和狗六合；和鸡相冲、和龙相害"],
+   ["自信、有魄力、气场强","傲气、爱面子","和鼠、猴三合，和鸡六合；和狗相冲、和兔相害"],
+   ["聪慧、冷静、有洞察力","多疑、心思重","和鸡、牛三合，和猴六合；和猪相冲、和虎相害"],
+   ["热情、爽快、爱自由","急躁、没耐心","和虎、狗三合，和羊六合；和鼠相冲、和牛相害"],
+   ["温柔、有艺术感、心软","优柔寡断、爱操心","和兔、猪三合，和马六合；和牛相冲、和鼠相害"],
+   ["聪明、灵活、点子多","好动、有时不够专一","和鼠、龙三合，和蛇六合；和虎相冲、和猪相害"],
+   ["勤快、守时、讲条理","挑剔、爱较真","和蛇、牛三合，和龙六合；和兔相冲、和狗相害"],
+   ["忠诚、正直、靠得住","固执、防备心重","和虎、马三合，和兔六合；和龙相冲、和鸡相害"],
+   ["真诚、大度、好相处","太容易相信人、贪图安逸","和兔、羊三合，和虎六合；和蛇相冲、和猴相害"]];
+  function zxDetail(p,my){
+    const P=p&&p.P;if(!P)return "";const z=p.z,out=[],nm="TA";
+    if(z!=null){const D=ZDET[z],r0=ZS.find(t=>t[2]===z),r1=ZS[(ZS.indexOf(r0)+1)%12],tri=[0,4,8].map(k=>(z+k)%12).filter(x=>x!==z),sex=[(z+2)%12,(z+10)%12],opp=(z+6)%12,sq=[(z+3)%12,(z+9)%12];
+      out.push(`<div class="sec"><div class="sh">TA 的星座</div><div class="ob" style="color:var(--ink)"><b>${ZN[z]}</b>　${r0[0]}月${r0[1]}日 – ${r1[0]}月${r1[1]-1}日　${ZEL4[z%4]} · ${ZMOD[z%3]} · 守护星${ZRUL[z]}</div>
+<div class="ob">${ZEL4[z%4]}星座：${ZELT[z%4]}。${ZMODT[z%3]}。</div>
+<div class="ob"><b style="color:var(--ink)">优点</b>　${D[0]}<br><b style="color:var(--ink)">小毛病</b>　${D[1]}<br><b style="color:var(--ink)">相处之道</b>　${D[2]}</div>
+<div class="ob">最合拍：${tri.map(x=>ZN[x]).join("、")}（同元素），${sex.map(x=>ZN[x]).join("、")}（互补）；容易互相吸引也容易对立：${ZN[opp]}；需要磨合：${sq.map(x=>ZN[x]).join("、")}。</div>
+${my&&my.z!=null?`<div class="ob">和你（${ZN[my.z]}）：${ZD[zdist(my.z,z)]}　星座合度 <b style="color:var(--ink)">${zodiac(my.z,z).sc}</b></div>`:""}</div>`)}
+    else out.push(`<div class="sec"><div class="sh">TA 的星座</div><div class="ob">旧资料没有星座。到“家人亲友”里编辑，重新填一次生日即可补上。</div></div>`);
+    const y=P[0][1],D2=SXD[y],LY=pillars(dkey(new Date()))[0][1],ny=new Date().getFullYear();
+    const yr=y===LY?"今年是TA的本命年，老话说“本命年宜稳”，适合沉淀、少冒进":(y+6)%12===LY?"今年和流年相冲，变动多，提前规划、多留余地":HE.some(q=>(q[0]==y&&q[1]==LY)||(q[0]==LY&&q[1]==y))?"今年和流年六合，人缘好，适合合作和谈感情":SAN.some(g=>g.includes(y)&&g.includes(LY))?"今年和流年三合，顺风顺水的机会多":HAI.some(q=>(q[0]==y&&q[1]==LY)||(q[0]==LY&&q[1]==y))?"今年和流年相害，留意小误会和口舌，有话直说":"今年和流年无明显合冲，平稳过渡";
+    out.push(`<div class="sec"><div class="sh">TA 的属相</div><div class="ob" style="color:var(--ink)"><b>${sxl(P)}</b>　${S[P[0][0]]}${B[y]}年 · ${EN[SE[P[0][0]]]}${SX[y]}（年柱纳音${nyOf(P[0])}）</div>
+<div class="ob"><b style="color:var(--ink)">性格</b>　${D2[0]}<br><b style="color:var(--ink)">小毛病</b>　${D2[1]}<br><b style="color:var(--ink)">属相合冲</b>　${D2[2]}</div>
+<div class="ob">${ny} 年（${SX[LY]}年）：${yr}。</div>
+${my&&my.P?`<div class="ob">和你（${sxl(my.P)}）：${shengxiao(my.P,P).t}　属相合度 <b style="color:var(--ink)">${shengxiao(my.P,P).sc}</b></div>`:""}</div>`);
+    return out.join("")+`<div class="mute" style="font-size:12px;margin-top:6px">星座和属相的性格描述是大众说法，仅供娱乐参考。</div>`}
   function personCard(x,my,fav,det){
     const {id,p,cat}=x,r=relInfo(my,p,"friend"),k=KA(id),txt=rpt[k]?.text||aiOut["a_"+id],open=!!det,dn=!!rel.done?.[WK()+"|"+id];
     const head=`<div class="top"${det?"":` data-ex="${id}"`}><div class="av" style="--ring:${ring(p.P)}">${esc(initialOf(p.nick))}</div><div class="pn"><span class="nm">${esc(p.nick)}</span><div class="meta">${esc(p.rl||cat)}${p.age!=null?" · "+p.age+" 岁":""} · ${dn?"✓ 本周已做":"本周待做"} · 行动 ${prog(id).n}/12${x.mu?" · 互相有意":""}</div></div><span class="sgw">${scoreBox(my,p,r.c)}</span>${det?"":`<span class="chev">›</span>`}</div>`;
@@ -428,7 +473,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const first=explain(my.P,p.P).split("<br>")[0];
     const circ=(()=>{const cn=Object.values(rel.circ||{}).filter(c=>(c.m||[]).includes(id)).map(c=>c.n);return cn.length?`<div class="mute">所在圈：${cn.map(esc).join("、")}</div>`:""})();
     const rh=roleHint(my,p);
-    return `<div class="card">${head}<div class="pbody"><div class="sec" style="margin-top:4px"><div class="sh">TA 的八字五行</div>${(()=>{try{return bzDetail(id,p)}catch(e){R("bz",e.message);return ""}})()}</div>${wkBlock(x,my)}${(()=>{const g=ageAdv(p,cat);if(!g)return "";return `<div class="sec"><div class="sh">年龄阶段 · ${g.st}（${g.a} 岁）</div>${g.warn?`<div class="ob" style="color:var(--acc)">${g.warn}</div>`:g.tips.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.7">${g.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<div class="ob">${g.st}阶段，按平等、尊重的方式相处即可。</div>`}</div>`})()}<div class="sec"><div class="sh">你们的合度</div><div class="rl"><span>${r.tags.join("　")}</span></div><div class="ob">${first}</div>${rh?`<div class="ob">${rh}</div>`:""}${lowBlock(my,p,r.c)}</div><div class="sec"><div class="sh">相处进展</div>${progBlock(id)}</div><div class="sec"><div class="sh">想更深入</div><div class="paid" style="margin-top:6px">${aib?`<div class="pd1">${aib}<div class="mute">AI 详细解读：约 400 字，说明契合点、摩擦点和具体建议。</div></div>`:""}${canW?`<div class="pd1"><button class="pb" data-huo="${id}">${qo.has(id)?"收起":"人工咨询 "+esc(PH())}</button><div class="mute">真人回复你的具体问题。管理员只会看到双方八字，不含生日。</div></div>`:""}${form}${hoh}</div>${txt?`<div class="rb">${esc(txt)}</div>`:""}</div><details class="fold" style="margin-top:14px"><summary>TA 的资料 · 分类 · 名人同款</summary><div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]+" · ":""}${sxl(p.P)}${p.nt?"　"+esc(p.nt):""}　分类 <select class="cs" data-cat="${id}">${CATS.map(c=>`<option${c===cat?" selected":""}>${c}</option>`).join("")}</select></div>${circ}${p.P?celLine(p.P,p.z):""}</details></div></div>`;
+    return `<div class="card">${head}<div class="pbody"><div class="sec" style="margin-top:4px"><div class="sh">TA 的八字五行</div>${(()=>{try{return bzDetail(id,p)}catch(e){R("bz",e.message);return ""}})()}</div>${(()=>{try{return zxDetail(p,my)}catch(e){R("zx",e.message);return ""}})()}${aiBz(id,p.nick||"TA")}${wkBlock(x,my)}${(()=>{const g=ageAdv(p,cat);if(!g)return "";return `<div class="sec"><div class="sh">年龄阶段 · ${g.st}（${g.a} 岁）</div>${g.warn?`<div class="ob" style="color:var(--acc)">${g.warn}</div>`:g.tips.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.7">${g.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<div class="ob">${g.st}阶段，按平等、尊重的方式相处即可。</div>`}</div>`})()}<div class="sec"><div class="sh">你们的合度</div><div class="rl"><span>${r.tags.join("　")}</span></div><div class="ob">${first}</div>${rh?`<div class="ob">${rh}</div>`:""}${lowBlock(my,p,r.c)}</div><div class="sec"><div class="sh">相处进展</div>${progBlock(id)}</div><div class="sec"><div class="sh">想更深入</div><div class="paid" style="margin-top:6px">${aib?`<div class="pd1">${aib}<div class="mute">AI 详细解读：约 400 字，说明契合点、摩擦点和具体建议。</div></div>`:""}${canW?`<div class="pd1"><button class="pb" data-huo="${id}">${qo.has(id)?"收起":"人工咨询 "+esc(PH())}</button><div class="mute">真人回复你的具体问题。管理员只会看到双方八字，不含生日。</div></div>`:""}${form}${hoh}</div>${txt?`<div class="rb">${esc(txt)}</div>`:""}</div><details class="fold" style="margin-top:14px"><summary>TA 的资料 · 分类 · 名人同款</summary><div class="pil">${ptag(p.P)}</div><div class="meta">${p.z!=null?ZN[p.z]+" · ":""}${sxl(p.P)}${p.nt?"　"+esc(p.nt):""}　分类 <select class="cs" data-cat="${id}">${CATS.map(c=>`<option${c===cat?" selected":""}>${c}</option>`).join("")}</select></div>${circ}${p.P?celLine(p.P,p.z):""}</details></div></div>`;
   }
   function ucHead(){
     const el=$("uc");if(!el)return;const my=profiles[me];
@@ -469,7 +514,7 @@ addEventListener("unhandledrejection",e=>R("promise",e.reason?.code||e.reason?.m
     const el=$("arch");if(!el)return;const my=profiles[me];
     ucHead();recList();logTab();myRp();
     {const g=$("famg"),m0=profiles[me];if(g)g.innerHTML=m0?famHtml(m0,people(m0)):""}
-    if(!my){{const p0=curId&&getP(curId);$("pdet").innerHTML=p0?`<div class="card"><div class="top"><div class="av" style="--ring:${ring(p0.P)}">${esc(initialOf(p0.nick))}</div><div class="pn"><span class="nm">${esc(p0.nick)}</span><div class="meta">${esc(p0.rl||"")}${p0.age!=null?" · "+p0.age+" 岁":""}</div></div></div><div class="pbody"><div class="sec" style="margin-top:4px"><div class="sh">TA 的八字五行</div>${bzDetail(curId,p0)}</div><div class="ob">填写“我的资料”后，还能看到你们的合度和相处建议。</div></div></div>`:""}$("hhome").innerHTML="";$("catbar").innerHTML="";el.innerHTML='<div class="empty"><b>✧</b>先在“我的资料”里填写资料，这里就会按家人、朋友、同事等分类记录你的各种关系</div>';return}
+    if(!my){{const p0=curId&&getP(curId);$("pdet").innerHTML=p0?`<div class="card"><div class="top"><div class="av" style="--ring:${ring(p0.P)}">${esc(initialOf(p0.nick))}</div><div class="pn"><span class="nm">${esc(p0.nick)}</span><div class="meta">${esc(p0.rl||"")}${p0.age!=null?" · "+p0.age+" 岁":""}</div></div></div><div class="pbody"><div class="sec" style="margin-top:4px"><div class="sh">TA 的八字五行</div>${bzDetail(curId,p0)}</div>${zxDetail(p0,null)}${aiBz(curId,p0.nick||"TA")}<div class="ob">填写“我的资料”后，还能看到你们的合度和相处建议。</div></div></div>`:""}$("hhome").innerHTML="";$("catbar").innerHTML="";el.innerHTML='<div class="empty"><b>✧</b>先在“我的资料”里填写资料，这里就会按家人、朋友、同事等分类记录你的各种关系</div>';return}
     const fav=likes[me]?.fav||[],all=people(my),cnt2=c=>all.filter(x=>x.cat===c).length;
     {const cx=curId&&all.find(x=>x.id===curId);$("pdet").innerHTML=cx?personCard(cx,my,fav,true):"";if(curPg==="pd"&&!cx)route("rel")}
     {const wd=all.filter(x=>rel.done?.[WK()+"|"+x.id]).length;let h3="";
