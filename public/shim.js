@@ -160,28 +160,44 @@
     },
   };
 
-  // 有新版本时在顶部显示“刷新”按钮（每次部署版本号都会变）
-  let ver = null, shown = false;
+  // 有新版本时在顶部显示“刷新”横幅。页面里的 <meta name="hm-ver"> 是加载这页时的版本号（由 Worker 写入），
+  // 拿它和 /api/version 对比；每次部署版本号都会变。切回前台、联网、每分钟都会检查一次。
+  const pageVer = (document.querySelector('meta[name="hm-ver"]') || {}).content || null;
+  let ver = pageVer, shown = false, busy = false;
+  function showUpdate() {
+    if (shown || !document.body) return;
+    shown = true;
+    const st = document.createElement("style");
+    st.textContent = `#hm-update{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:1000;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);white-space:nowrap;box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:999px;background:var(--acc,#1f6b63);color:#fff;font:600 14px/1.2 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 6px 20px #0004;animation:hmup .35s ease-out}
+#hm-update button{border:0;border-radius:999px;font:inherit;cursor:pointer}
+#hm-update .go{background:#fff;color:var(--acc,#1f6b63);padding:8px 14px}
+#hm-update .x{background:none;color:#fffb;padding:4px 8px;font-size:18px;line-height:1}
+@keyframes hmup{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}`;
+    document.head.appendChild(st);
+    const bar = document.createElement("div");
+    bar.id = "hm-update"; bar.setAttribute("role", "alert");
+    bar.innerHTML = '<span>好马有新版本啦</span><button class="go" type="button">刷新</button><button class="x" type="button" aria-label="稍后">×</button>';
+    bar.querySelector(".go").onclick = () => location.reload();
+    // 点 × 先收起，过 10 分钟再提醒
+    bar.querySelector(".x").onclick = () => { bar.remove(); st.remove(); setTimeout(() => { shown = false; showUpdate(); }, 600000); };
+    document.body.appendChild(bar);
+  }
   async function checkVersion() {
-    if (shown || document.hidden) return;
+    if (shown || busy || document.hidden) return;
+    busy = true;
     try {
       const r = await fetch("/api/version", { cache: "no-store" });
       const v = (await r.json()).v;
+      if (!v || v === "dev") return;
       if (ver == null) { ver = v; return; }
-      if (v && v !== ver) {
-        shown = true;
-        const bar = document.createElement("button");
-        bar.id = "hm-update";
-        bar.textContent = "好马有新版本，点此刷新";
-        bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:1000;border:0;border-radius:999px;padding:10px 18px;background:var(--acc,#1f6b63);color:#fff;font:600 14px/1.2 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 4px 16px #0003;cursor:pointer";
-        bar.onclick = () => location.reload();
-        document.body.appendChild(bar);
-      }
-    } catch {}
+      if (v !== ver) showUpdate();
+    } catch {} finally { busy = false; }
   }
-  checkVersion();
+  if (pageVer) addEventListener("DOMContentLoaded", checkVersion); else checkVersion();
   setInterval(checkVersion, 60000);
   document.addEventListener("visibilitychange", checkVersion);
+  addEventListener("pageshow", e => { if (e.persisted) checkVersion(); });
+  addEventListener("online", checkVersion);
 
   // 在“设置”页加一个退出登录按钮
   addEventListener("DOMContentLoaded", () => {
