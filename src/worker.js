@@ -353,7 +353,7 @@ async function api(req, url) {
   await ensureSchema();
   const p = url.pathname, m = req.method;
   if (p === "/api/health") return { ok: true, ai: !!E.LLM_API_KEY || String(E.MOCK) === "1" };
-  if (p === "/api/version") return { v: (E.CF_VERSION_METADATA && E.CF_VERSION_METADATA.id) || "dev" };
+  if (p === "/api/version") return { v: verId(E) };
   if (p === "/api/register" && m === "POST") return register(req, await readBody(req, 4e3));
   if (p === "/api/login" && m === "POST") return login(req, await readBody(req, 4e3));
   const user = await auth(req);
@@ -365,6 +365,23 @@ async function api(req, url) {
   if (p === "/api/ai" && m === "POST") return callAI(user, await readBody(req, 20e3));
   if (p === "/api/news/refresh" && m === "POST") { if (!isAdmin(user)) throw deny(); return refreshNews(true); }
   throw httpErr(404, "接口不存在");
+}
+
+/* 首页：把本次部署的版本号写进 <meta name="hm-ver">，并且不让浏览器缓存旧页面。
+   前端拿它和 /api/version 对比，不一样就显示“有新版本，点此刷新”。 */
+function verId(env) { return (env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.id) || "dev"; }
+async function servePage(req, env) {
+  const h = new Headers(req.headers);
+  h.delete("If-None-Match"); h.delete("If-Modified-Since");
+  const res = await env.ASSETS.fetch(new Request(req.url, { method: req.method, headers: h, redirect: "manual" }));
+  if (!res.ok || !(res.headers.get("Content-Type") || "").includes("text/html")) return res;
+  const out = new HTMLRewriter()
+    .on("head", { element(e) { e.append(`<meta name="hm-ver" content="${verId(env).replace(/[^\w.-]/g, "")}">`, { html: true }); } })
+    .transform(res);
+  const r = new Response(out.body, out);
+  r.headers.delete("ETag"); r.headers.delete("Last-Modified");
+  r.headers.set("Cache-Control", "no-cache");
+  return r;
 }
 
 export default {
@@ -379,6 +396,7 @@ export default {
         return send(e.status || 500, { error: e.status ? e.message : "服务器出错了，请稍后再试", code: e.code || "internal" });
       }
     }
+    if (url.pathname === "/" || url.pathname === "/index.html") return servePage(req, env);
     return env.ASSETS.fetch(req);
   },
   async scheduled(event, env, ctx) {
