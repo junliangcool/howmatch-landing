@@ -9,9 +9,12 @@
 | `public/index.html` | 应用本身。最初从 claude.ai 版导入；2026-12-04 起在这里直接改（加了属相），它是正式版本 |
 | `public/shim.js` | 在浏览器里模拟 claude.ai 的登录、数据库和 AI，背后调用本站接口 |
 | `src/worker.js` | 后端：手机号 + 密码登录、文档数据库（权限规则和 claude.ai 版一致）、AI 接口 |
+| `public/share.js`、`public/qr.js` | 分享卡片：在浏览器里画竖版分享图，二维码本地生成（qrcode-generator，MIT），不依赖第三方服务 |
 | `tools/import-artifact.mjs` | claude.ai 版更新后，用它重新导入成 `public/index.html` |
 
 ## 数据和权限
+
+- 邀请合盘：`howmatch.com/?i=<邀请码>`。没登录也能看到预览（谁邀请、合拍度），不含生日和八字；注册或登录后自动接受，双方互相加为关系人（表 `invites`，一个邀请码只能被一个人接受）。
 
 - 资料（profiles）、好感（likes）、公告和今日人物（site）：所有登录用户可读，只能改自己的；site 只有管理员能改。
 - 家人亲友、自己的生日等（`data/users/<id>/…`）：只有本人能读写，管理员也看不到。
