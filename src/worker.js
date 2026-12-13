@@ -18,6 +18,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS ai_usage (user_id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))`,
   `CREATE TABLE IF NOT EXISTS login_fails (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, from_id TEXT NOT NULL, ct TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL, used_by TEXT, used_at INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS invites_from ON invites(from_id, ct)`,
 ];
 let schemaReady = null;
 function ensureSchema() {
@@ -348,6 +350,81 @@ async function refreshNews(force) {
   return { added: add.length, names: add.map(x => x.n) };
 }
 
+
+/* ---------- 邀请对方来合盘 ----------
+   用户在“家人亲友”里记了某人，可以生成一个专属链接 howmatch.com/?i=<code>。
+   没登录的人打开链接能看到预览（谁邀请、合拍度几分）；注册或登录后自动接受：
+   - 邀请人那边：这位家人亲友标记为“已加入好马”（u = 对方账号）；
+   - 被邀请人那边：在 TA 的家人亲友里自动加上邀请人（只带八字和星座，不带生日），点开就是完整合盘。
+   预览接口不返回任何生日或八字。 */
+const getDoc = async path => { const r = await one("SELECT data FROM docs WHERE path = ?", path); return r ? JSON.parse(r.data) : null; };
+const putDoc = (path, data) => run(`INSERT INTO docs (path, coll, data, updated_at) VALUES (?, ?, ?, ?)
+  ON CONFLICT(path) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`, path, path.split("/").slice(0, -1).join("/"), JSON.stringify(data), Date.now());
+const relOfUser = id => `data/users/${id}/rel`;
+const INV_ABC = "23456789abcdefghjkmnpqrstuvwxyz";
+const invCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => INV_ABC[b % INV_ABC.length]).join("");
+const okCode = c => /^[a-z0-9]{6,12}$/.test(String(c || ""));
+// 对方眼里，邀请人是 TA 的什么人（反过来的称呼）
+const REV_RL = { "母亲": "子女", "父亲": "子女", "配偶（已婚）": "配偶（已婚）", "兄弟姐妹": "兄弟姐妹", "祖父母/外祖父母": "其他亲属", "其他亲属": "其他亲属", "恋人（恋爱中）": "恋人（恋爱中）", "相亲/暧昧对象": "相亲/暧昧对象", "朋友": "朋友", "同事": "同事", "上司": "下属", "下属": "上司", "合作伙伴": "合作伙伴", "导师": "学员", "学员": "导师", "其他": "其他" };
+async function myChart(id) {
+  const self = await getDoc(`data/users/${id}/self`), prof = await getDoc(`profiles/${id}`);
+  const src = self && Array.isArray(self.P) ? self : prof && Array.isArray(prof.P) ? prof : null;
+  return { P: src ? src.P : null, z: src && src.z != null ? src.z : null, nick: prof && prof.nick ? String(prof.nick) : "", g: prof ? prof.g : "" };
+}
+async function createInvite(user, b, origin) {
+  const ct = String(b.ct || "");
+  if (!SEG.test(ct)) throw httpErr(400, "参数不对", "invalid-argument");
+  const rel = (await getDoc(relOfUser(user.id))) || {}, c = rel.ct && rel.ct[ct];
+  if (!c) throw httpErr(404, "找不到这位家人亲友", "not-found");
+  if (c.u) return { joined: true };
+  const mine = await myChart(user.id);
+  if (!mine.P) throw httpErr(400, "先输入你自己的出生日期，才能邀请对方来合盘", "failed-precondition");
+  const nick = clip(b.nick, 20) || mine.nick;
+  if (!nick) throw httpErr(400, "请填写对方怎么称呼你", "invalid-argument");
+  const sc = Math.max(0, Math.min(100, Math.round(+b.sc || 0)));
+  const data = { nick, name: clip(c.n, 20), rl: clip(c.rl, 20), cat: clip(c.cat || "其他", 10), sc, lab: clip(b.lab, 8), tags: (Array.isArray(b.tags) ? b.tags : []).slice(0, 4).map(t => clip(t, 8)).filter(Boolean) };
+  const old = await one("SELECT code FROM invites WHERE from_id = ? AND ct = ? AND used_by IS NULL ORDER BY created_at DESC LIMIT 1", user.id, ct);
+  let code = old && old.code;
+  if (code) await run("UPDATE invites SET data = ? WHERE code = ?", JSON.stringify(data), code);
+  else {
+    const n = (await one("SELECT COUNT(*) n FROM invites WHERE from_id = ? AND created_at > ?", user.id, Date.now() - 864e5)).n;
+    if (n >= 60) throw httpErr(429, "今天生成的邀请太多了，明天再来", "resource-exhausted");
+    code = invCode();
+    await run("INSERT INTO invites (code, from_id, ct, data, created_at) VALUES (?, ?, ?, ?, ?)", code, user.id, ct, JSON.stringify(data), Date.now());
+  }
+  return { code, url: origin + "/?i=" + code };
+}
+async function peekInvite(code) {
+  if (!okCode(code)) throw httpErr(404, "邀请链接无效", "not-found");
+  const r = await one("SELECT data, used_by FROM invites WHERE code = ?", code);
+  if (!r) throw httpErr(404, "邀请链接无效或已失效", "not-found");
+  const d = JSON.parse(r.data);
+  return { nick: d.nick, name: d.name, sc: d.sc, lab: d.lab, tags: d.tags || [], used: !!r.used_by };
+}
+async function acceptInvite(user, code) {
+  if (!okCode(code)) throw httpErr(404, "邀请链接无效", "not-found");
+  const r = await one("SELECT * FROM invites WHERE code = ?", code);
+  if (!r) throw httpErr(404, "邀请链接无效或已失效", "not-found");
+  if (r.from_id === user.id) return { self: true };
+  if (r.used_by && r.used_by !== user.id) throw httpErr(409, "这个邀请已经被别人接受了，请让对方重新发一个", "already-exists");
+  const d = JSON.parse(r.data), cid = "i" + code;
+  // 邀请人这边：标记这位家人亲友已加入
+  const rA = (await getDoc(relOfUser(r.from_id))) || {};
+  if (rA.ct && rA.ct[r.ct]) { rA.ct = { ...rA.ct, [r.ct]: { ...rA.ct[r.ct], u: user.id, ju: Date.now() } }; await putDoc(relOfUser(r.from_id), rA); }
+  // 被邀请人这边：把邀请人加进家人亲友（只有八字、星座，没有生日）
+  const inv = await myChart(r.from_id), rB = (await getDoc(relOfUser(user.id))) || {}, ctB = { ...(rB.ct || {}) };
+  let id = Object.keys(ctB).find(k => ctB[k] && ctB[k].u === r.from_id);
+  if (inv.P && (id || Object.keys(ctB).length < 60)) {
+    id = id || cid;
+    const rl = d.rl === "子女" ? (inv.g === "f" ? "母亲" : inv.g === "m" ? "父亲" : "其他亲属") : (REV_RL[d.rl] || "其他");
+    ctB[id] = { ...(ctB[id] || {}), n: d.nick, rl: ctB[id] ? ctB[id].rl : rl, cat: ctB[id] ? ctB[id].cat : d.cat || "其他", nt: ctB[id] ? ctB[id].nt || "" : "通过邀请加入", P: inv.P, z: inv.z, u: r.from_id, t: ctB[id] ? ctB[id].t : Date.now() };
+    await putDoc(relOfUser(user.id), { ...rB, ct: ctB });
+  } else id = "";
+  if (!r.used_by) await run("UPDATE invites SET used_by = ?, used_at = ? WHERE code = ?", user.id, Date.now(), code);
+  await bumpRev();
+  return { ok: true, cid: id, nick: d.nick, name: d.name };
+}
+
 /* ---------- 路由 ---------- */
 async function api(req, url) {
   await ensureSchema();
@@ -356,6 +433,7 @@ async function api(req, url) {
   if (p === "/api/version") return { v: verId(E) };
   if (p === "/api/register" && m === "POST") return register(req, await readBody(req, 4e3));
   if (p === "/api/login" && m === "POST") return login(req, await readBody(req, 4e3));
+  if (p.startsWith("/api/invite/") && m === "GET") return peekInvite(p.slice(12));
   const user = await auth(req);
   await loadOwner();
   if (p === "/api/me") return { id: user.id, admin: isAdmin(user) };
@@ -363,6 +441,8 @@ async function api(req, url) {
   if (p === "/api/rev") return { rev: await getRev() };
   if (p === "/api/db" && m === "POST") return dbBatch(user, await readBody(req, 1e6));
   if (p === "/api/ai" && m === "POST") return callAI(user, await readBody(req, 20e3));
+  if (p === "/api/invite" && m === "POST") return createInvite(user, await readBody(req, 4e3), url.origin);
+  if (p === "/api/invite/accept" && m === "POST") return acceptInvite(user, String((await readBody(req, 1e3)).code || ""));
   if (p === "/api/news/refresh" && m === "POST") { if (!isAdmin(user)) throw deny(); return refreshNews(true); }
   throw httpErr(404, "接口不存在");
 }

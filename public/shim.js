@@ -9,6 +9,15 @@
   };
   let token = store.get(), me = null;
 
+  // 邀请链接 howmatch.com/?i=<code>：先记下邀请码，从地址栏去掉；登录或注册后自动接受
+  const IK = "hm_inv";
+  try {
+    const u = new URL(location.href), c = (u.searchParams.get("i") || "").trim().toLowerCase();
+    if (/^[a-z0-9]{6,12}$/.test(c)) localStorage.setItem(IK, c);
+    if (u.searchParams.has("i")) { u.searchParams.delete("i"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  } catch {}
+  const invCode = () => { try { return localStorage.getItem(IK) || ""; } catch { return ""; } };
+
   function fail(code, message) { const e = new Error(message || code); e.code = code; return e; }
   async function call(path, body) {
     const res = await fetch("/api/" + path, {
@@ -33,7 +42,11 @@
 #hm-login label{display:block;font-size:13px;color:var(--mute,#667874);margin:10px 0 3px}
 #hm-login input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--line,#dbe5e2);border-radius:12px;background:var(--bg,#eef3f1);color:inherit;font:inherit}
 #hm-login .go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--acc,#1f6b63);color:#fff;font:inherit;font-weight:600;cursor:pointer}
-#hm-login .er{color:#d1495b;min-height:22px;font-size:14px;text-align:center;margin-top:8px}`;
+#hm-login .er{color:#d1495b;min-height:22px;font-size:14px;text-align:center;margin-top:8px}
+#hm-login .inv{background:linear-gradient(160deg,#1f6b63,#0f3d38);color:#fff;border-radius:16px;padding:16px;margin:0 0 14px;text-align:center}
+#hm-login .inv p{color:#d6ebe7;margin:0;font-size:14px}#hm-login .inv b.s{display:block;font-size:56px;font-weight:300;line-height:1.1;margin:6px 0 0}
+#hm-login .inv .l{color:#ffc53d;font-weight:700;font-size:17px}#hm-login .inv .tg{display:inline-block;background:#fff2;border-radius:999px;padding:1px 10px;margin:6px 3px 0;font-size:12px;color:#fff}
+#hm-login .inv .lk{margin-top:10px;font-size:13px;color:#ffe08a}`;
   let loginP = null;
   function showLogin() {
     return new Promise(resolve => {
@@ -48,7 +61,8 @@
       document.body.appendChild(box);
       const f = box.querySelector("form"), er = box.querySelector(".er"), go = box.querySelector(".go");
       let mode = "login";
-      box.querySelectorAll(".t button").forEach(b => b.onclick = () => {
+      const tabs = box.querySelectorAll(".t button");
+      tabs.forEach(b => b.onclick = () => {
         mode = b.dataset.m;
         box.querySelectorAll(".t button").forEach(x => x.classList.toggle("on", x === b));
         box.querySelector(".iv").hidden = mode !== "register";
@@ -56,6 +70,19 @@
         go.textContent = mode === "register" ? "注册并进入" : "登录";
         er.textContent = "";
       });
+      if (invCode()) {
+        tabs[1].click();
+        call("invite/" + invCode()).then(v => {
+          const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+          const d = document.createElement("div"); d.className = "inv";
+          d.innerHTML = `<p><b style="color:#fff">${h(v.nick)}</b> 邀请${h(v.name) ? "「" + h(v.name) + "」" : "你"}来合盘</p><p>你们的合拍度</p><b class="s">${h(v.sc)}</b><div class="l">${h(v.lab)}</div>` +
+            (v.tags || []).slice(0, 2).map(t => `<span class="tg">${h(t)}</span>`).join("") +
+            `<div class="lk">🔒 注册或登录后看完整解读：五行怎么互补、哪里容易摩擦、怎么相处更合</div>`;
+          const intro = f.querySelector("h2 + p");
+          f.insertBefore(d, f.firstChild);
+          if (intro) intro.textContent = "注册后会自动和 TA 互相加为关系人，以后在“关系”里就能看到彼此。";
+        }).catch(() => { try { localStorage.removeItem(IK); } catch {} });
+      }
       f.onsubmit = async e => {
         e.preventDefault(); er.textContent = ""; go.disabled = true;
         try {
@@ -65,10 +92,20 @@
       };
     });
   }
+  // 登录后接受邀请：结果放在 window.hmInvite，应用据此打开和邀请人的合盘
+  async function acceptInvite() {
+    const c = invCode();
+    if (!c) return;
+    try { window.hmInvite = await call("invite/accept", { code: c }); }
+    catch (e) { window.hmInvite = { error: e.message }; }
+    try { localStorage.removeItem(IK); } catch {}
+  }
   function ensureLogin() {
     if (!loginP) loginP = (async () => {
-      if (token) { try { me = await call("me"); return me; } catch (e) { if (token) throw e; } }
-      return showLogin();
+      if (token) { try { me = await call("me"); await acceptInvite(); return me; } catch (e) { if (token) throw e; } }
+      const u = await showLogin();
+      await acceptInvite();
+      return u;
     })();
     return loginP;
   }
