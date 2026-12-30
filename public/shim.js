@@ -46,9 +46,15 @@
 #hm-login .inv{background:linear-gradient(160deg,#1f6b63,#0f3d38);color:#fff;border-radius:16px;padding:16px;margin:0 0 14px;text-align:center}
 #hm-login .inv p{color:#d6ebe7;margin:0;font-size:14px}#hm-login .inv b.s{display:block;font-size:56px;font-weight:300;line-height:1.1;margin:6px 0 0}
 #hm-login .inv .l{color:#ffc53d;font-weight:700;font-size:17px}#hm-login .inv .tg{display:inline-block;background:#fff2;border-radius:999px;padding:1px 10px;margin:6px 3px 0;font-size:12px;color:#fff}
+#hm-login .gx{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--acc,#1f6b63);font:inherit;font-size:14px;padding:8px;cursor:pointer}
 #hm-login .inv .lk{margin-top:10px;font-size:13px;color:#ffe08a}`;
   let loginP = null;
-  function showLogin() {
+  // 访客页（index.html 里的 window.hmGuest）：没登录过的新访客先免费合盘一次，保存或邀请时才回到这里注册
+  const HK = "hm_had", hadLogin = () => { try { return !!localStorage.getItem(HK); } catch { return false; } };
+  const markHad = () => { try { localStorage.setItem(HK, "1"); } catch {} };
+  const canGuest = () => typeof window.hmGuest === "function" && !invCode();
+  function showLogin(o) {
+    o = o || {};
     return new Promise(resolve => {
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
       const box = document.createElement("div"); box.id = "hm-login";
@@ -57,7 +63,7 @@
 <label>手机号或邮箱</label><input name="phone" autocomplete="username" maxlength="120" required>
 <label>密码（至少 6 位）</label><input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required>
 <div class="iv" hidden><label>邀请码（没有可留空）</label><input name="invite" maxlength="20" autocomplete="off"></div>
-<button class="go" type="submit">登录</button><div class="er"></div></form>`;
+<button class="go" type="submit">登录</button><div class="er"></div>${canGuest() ? `<button type="button" class="gx">${o.mode ? "‹ 返回刚才的合盘" : "不注册，先免费测一次合盘"}</button>` : ""}</form>`;
       document.body.appendChild(box);
       const f = box.querySelector("form"), er = box.querySelector(".er"), go = box.querySelector(".go");
       let mode = "login";
@@ -70,6 +76,10 @@
         go.textContent = mode === "register" ? "注册并进入" : "登录";
         er.textContent = "";
       });
+      if (o.mode === "register") tabs[1].click();
+      if (o.intro) { const ip = f.querySelector("h2 + p"); if (ip) ip.textContent = o.intro; }
+      const gx = box.querySelector(".gx");
+      if (gx) gx.onclick = async () => { box.remove(); st.remove(); resolve(await showLogin(await window.hmGuest())); };
       if (invCode()) {
         tabs[1].click();
         call("invite/" + invCode()).then(v => {
@@ -87,7 +97,7 @@
         e.preventDefault(); er.textContent = ""; go.disabled = true;
         try {
           const r = await call(mode, { phone: f.phone.value, password: f.password.value, invite: f.invite.value });
-          token = r.token; store.set(token); me = r.user; box.remove(); resolve(me);
+          token = r.token; store.set(token); me = r.user; markHad(); box.remove(); st.remove(); resolve(me);
         } catch (x) { er.textContent = x.message; } finally { go.disabled = false; }
       };
     });
@@ -102,8 +112,8 @@
   }
   function ensureLogin() {
     if (!loginP) loginP = (async () => {
-      if (token) { try { me = await call("me"); await acceptInvite(); return me; } catch (e) { if (token) throw e; } }
-      const u = await showLogin();
+      if (token) { try { me = await call("me"); markHad(); await acceptInvite(); return me; } catch (e) { if (token) throw e; } }
+      const u = await showLogin(canGuest() && !hadLogin() ? await window.hmGuest() : null);
       await acceptInvite();
       return u;
     })();
